@@ -610,7 +610,7 @@
 
   <div id="cta-buttons" style="position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem;z-index:50">
     <div id="cta-labels" style="display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem">
-      <div style="display:flex;align-items:center;gap:0.5rem"><span style="background:white;color:#111;font-size:0.8rem;font-weight:700;padding:0.4rem 0.875rem;border-radius:2rem;box-shadow:0 4px 12px rgba(0,0,0,0.15)">Tanya Mas Aladin</span><button onclick="toggleAIChat()" class="ai-chat-button"><img src="./kebab-bot.png" alt="Kebab Bot"></button></div>
+      <div id="mas-aladin-drag" style="display:flex;align-items:center;gap:0.5rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none"><span style="background:white;color:#111;font-size:0.8rem;font-weight:700;padding:0.4rem 0.875rem;border-radius:2rem;box-shadow:0 4px 12px rgba(0,0,0,0.15)">Tanya Mas Aladin</span><button id="mas-aladin-btn" class="ai-chat-button" aria-label="Tanya Mas Aladin, geser untuk memindah"><img src="./kebab-bot.png" alt="Kebab Bot" draggable="false"></button></div>
       <div style="display:flex;align-items:center;gap:0.5rem"><span style="background:white;color:#111;font-size:0.8rem;font-weight:700;padding:0.4rem 0.875rem;border-radius:2rem;box-shadow:0 4px 12px rgba(0,0,0,0.15)">Chat WhatsApp</span><a href="https://wa.me/628563099912" target="_blank" style="width:3.5rem;height:3.5rem;border-radius:50%;background:#16a34a;color:white;font-size:1.6rem;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(22,163,74,0.4);display:flex;align-items:center;justify-content:center;text-decoration:none"><i class="fab fa-whatsapp"></i></a></div>
     </div>
   </div>
@@ -1739,5 +1739,56 @@ function renderBerita() {
   </script>
 
 
+
+<script>
+(function () {
+  var wrap = document.getElementById('mas-aladin-drag');
+  var btn = document.getElementById('mas-aladin-btn');
+  if (!wrap || !btn) return;
+  var dragging = false, moved = false, startX = 0, startY = 0, origX = 0, origY = 0, curX = 0, curY = 0;
+  function clamp(x, y) {
+    var r = wrap.getBoundingClientRect();
+    var baseLeft = r.left - curX, baseTop = r.top - curY;
+    var minX = 8 - baseLeft, maxX = window.innerWidth - r.width - 8 - baseLeft;
+    var minY = 8 - baseTop, maxY = window.innerHeight - r.height - 8 - baseTop;
+    return [Math.min(Math.max(x, minX), maxX), Math.min(Math.max(y, minY), maxY)];
+  }
+  function apply(x, y, smooth) {
+    var c = clamp(x, y); curX = c[0]; curY = c[1];
+    wrap.style.transition = smooth ? 'transform .35s cubic-bezier(.22,1,.36,1)' : 'none';
+    wrap.style.transform = 'translate(' + curX + 'px,' + curY + 'px)';
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem('masAladinPos') || 'null');
+    if (saved) requestAnimationFrame(function () { apply(saved.x || 0, saved.y || 0, false); });
+  } catch (e) {}
+  wrap.addEventListener('pointerdown', function (e) {
+    dragging = true; moved = false; startX = e.clientX; startY = e.clientY; origX = curX; origY = curY;
+    wrap.style.cursor = 'grabbing'; wrap.setPointerCapture(e.pointerId);
+  });
+  wrap.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - startX, dy = e.clientY - startY;
+    if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    if (moved) apply(origX + dx, origY + dy, false);
+  });
+  function endDrag(e) {
+    if (!dragging) return; dragging = false; wrap.style.cursor = 'grab';
+    if (moved) {
+      var r = wrap.getBoundingClientRect();
+      var snapX = (r.left + r.width / 2 < window.innerWidth / 2)
+        ? curX - (r.left - 12)
+        : curX + (window.innerWidth - r.right - 12);
+      apply(snapX, curY, true);
+      try { localStorage.setItem('masAladinPos', JSON.stringify({ x: curX, y: curY })); } catch (err) {}
+    } else if (e.target.closest('#mas-aladin-btn')) {
+      toggleAIChat();
+    }
+  }
+  wrap.addEventListener('pointerup', endDrag);
+  wrap.addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', function () { apply(curX, curY, true); });
+})();
+</script>
 </body>
 </html>
