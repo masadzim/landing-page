@@ -1781,7 +1781,7 @@ function renderBerita() {
         : curX + (window.innerWidth - r.right - 12);
       apply(snapX, curY, true);
       try { localStorage.setItem('masAladinPos', JSON.stringify({ x: curX, y: curY })); } catch (err) {}
-    } else if (e.target.closest('#mas-aladin-btn')) {
+    } else {
       toggleAIChat();
     }
   }
