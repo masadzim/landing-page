@@ -625,7 +625,7 @@
 
   <div id="cart-overlay" onclick="toggleCart()"></div>
 
-  <div id="cta-buttons" style="position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem;z-index:50">
+  <div id="cta-buttons" style="position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem;z-index:2147483001">
     <div id="cta-labels" style="display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem">
       <div id="mas-aladin-drag" style="display:flex;align-items:center;gap:0.5rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none"><span class="cta-label" style="background:white;color:#111;font-size:0.8rem;font-weight:700;padding:0.4rem 0.875rem;border-radius:2rem;box-shadow:0 4px 12px rgba(0,0,0,0.15)">Tanya Mas Aladin</span><button id="mas-aladin-btn" class="ai-chat-button" aria-label="Tanya Mas Aladin, geser untuk memindah"><img src="./kebab-bot.png" alt="Kebab Bot" draggable="false"></button></div>
       <!-- CTA WhatsApp melayang dinonaktifkan 2026-12-18: hapus display:none untuk menyalakan lagi -->
@@ -1768,7 +1768,9 @@ function renderBerita() {
     var r = wrap.getBoundingClientRect();
     var baseLeft = r.left - curX, baseTop = r.top - curY;
     var minX = 8 - baseLeft, maxX = window.innerWidth - r.width - 8 - baseLeft;
-    var minY = 8 - baseTop, maxY = window.innerHeight - r.height - 8 - baseTop;
+    var bar = document.getElementById('mobile-order-bar');
+    var barH = (bar && getComputedStyle(bar).display !== 'none') ? bar.offsetHeight : 0;
+    var minY = 8 - baseTop, maxY = window.innerHeight - barH - r.height - 8 - baseTop;
     return [Math.min(Math.max(x, minX), maxX), Math.min(Math.max(y, minY), maxY)];
   }
   function apply(x, y, smooth) {
