@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/artikel/:id", "destination": "/artikel.html?id=:id" },
+    { "source": "/kebab-ponorogo", "destination": "/kebab-ponorogo.html" },
     { "source": "/", "destination": "/index.html" }
   ],
   "headers": [
