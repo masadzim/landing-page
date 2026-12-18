@@ -161,6 +161,20 @@
       body{padding-bottom:6rem}
     }
     @media(prefers-reduced-motion:reduce){.wa-float-btn,#mas-aladin-btn{animation:none}}
+
+    /* Skala layer: bar bawah menutup badge reCAPTCHA, semua overlay interaktif di atasnya */
+    #ai-chat{z-index:2147483002 !important}
+    #cart-overlay{z-index:2147483010 !important}
+    #cart-sidebar{z-index:2147483011 !important}
+    #modal-status,#modal-varian,#modal-checkout{z-index:2147483020 !important}
+    #modal-search{z-index:2147483021 !important}
+    #modal-promo-popup{z-index:2147483022 !important}
+    #modal-mappicker{z-index:2147483023 !important}
+    #page-sukses,#page-gagal{z-index:2147483030 !important}
+    #toast{z-index:2147483040 !important}
+    .cookie-box{z-index:2147483041 !important}
+    #update-bar{z-index:2147483050 !important}
+    @media(max-width:768px){#ai-chat{bottom:6.5rem !important;right:1rem !important}}
 </style>
 
 <meta name="description" content="The Kebab Factory — kebab di Bajang, Mlarak, Ponorogo. Kebab Original Rp10.000, varian telur/sosis/keju, sampai Triple Rp25.000. Buka setiap hari 16.00–00.00 WIB. Menerima pesanan partai untuk acara, pengajian, dan hajatan.">
