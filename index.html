@@ -206,6 +206,7 @@
       </div>
       <div class="hidden md:flex gap-8 text-white/80 font-medium text-sm">
         <a href="#menu" class="hover:text-orange-400 transition">Menu</a>
+        <a href="/kebab-ponorogo" class="hover:text-orange-400 transition">Kebab Ponorogo</a>
         <a href="#galeri" class="hover:text-orange-400 transition">Galeri</a>
         <a href="#pesan" class="hover:text-orange-400 transition">Pesan</a>
         <a href="#peluang-usaha" class="hover:text-orange-400 transition">Peluang Usaha</a>
@@ -230,6 +231,7 @@
   <div id="mobile-menu" style="display:none;position:fixed;top:64px;right:1rem;z-index:49;min-width:180px" class="md:hidden">
     <div class="bg-[#3d2010] text-white rounded-2xl shadow-2xl overflow-hidden py-2">
       <a href="#menu" onclick="toggleMobileMenu()" class="block px-5 py-3 hover:bg-white/10 transition border-b border-white/10">Menu</a>
+      <a href="/kebab-ponorogo" class="block px-5 py-3 hover:bg-white/10 transition border-b border-white/10">Kebab Ponorogo</a>
       <a href="#galeri" onclick="toggleMobileMenu()" class="block px-5 py-3 hover:bg-white/10 transition border-b border-white/10">Galeri</a>
       <a href="#pesan" onclick="toggleMobileMenu()" class="block px-5 py-3 hover:bg-white/10 transition border-b border-white/10">Info & Edukasi</a>
       <a href="#peluang-usaha" onclick="toggleMobileMenu()" class="block px-5 py-3 hover:bg-white/10 transition border-b border-white/10">Peluang Usaha</a>
@@ -1520,6 +1522,7 @@ function renderBerita() {
 
     const searchableSections = [
       { id: 'menu', label: 'Menu Kami', icon: 'fas fa-utensils', desc: 'Lihat semua menu kebab & harga' },
+      { id: 'kebab-ponorogo', label: 'Kebab Ponorogo', icon: 'fas fa-map-marker-alt', desc: 'Kebab di Bajang, Mlarak, Ponorogo — menu, harga, lokasi, dan pesanan acara', href: '/kebab-ponorogo' },
       { id: 'galeri', label: 'Galeri', icon: 'fas fa-images', desc: 'Foto-foto produk kami' },
       { id: 'pesan', label: 'Info & Edukasi', icon: 'fas fa-newspaper', desc: 'Berita dan edukasi seputar bahan baku' },
       { id: 'peluang-usaha', label: 'Peluang Usaha', icon: 'fas fa-handshake', desc: 'Reseller, agen pesanan, dan brand kebab sendiri' },
@@ -1564,7 +1567,7 @@ function renderBerita() {
 
     function searchGoMenu(id) { tutupSearch(); document.getElementById('menu').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => addToCart(id), 400); }
     function searchGoBerita(id) { tutupSearch(); document.getElementById('pesan').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => bukaBerita(id), 400); }
-    function searchGoSection(id) { tutupSearch(); document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+    function searchGoSection(id) { const s = searchableSections.find(x => x.id === id); if (s && s.href) { window.location.href = s.href; return; } tutupSearch(); document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
 
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); bukaSearch(); }
