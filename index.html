@@ -839,6 +839,14 @@
         });
     }
 
+    // Foto produk lokal di repo (folder Produk/) — dipakai bila field foto dari API kosong.
+    // Unsplash hanya cadangan terakhir di template bila keduanya tidak ada.
+    const FOTO_LOKAL = {
+      'Kebab Original': 'Produk/Kebab%20Original.jpeg',
+      'Kebab Telur': 'Produk/Kebab%20Telur.png',
+      'Kebab Keju': 'Produk/Kebab%20Keju.png',
+    };
+
     async function loadMenu() {
       try {
         const res = await fetch(APPS_SCRIPT_URL + '?action=getMenu');
@@ -850,7 +858,7 @@
           price: Number(p.harga) || 0,
           desc: p.deskripsi || '',
           badge: p.kategori || '',
-          img: p.foto || '',
+          img: p.foto || FOTO_LOKAL[p.nama] || '',
           varian: p.varian || {},
         }));
         renderMenu();
