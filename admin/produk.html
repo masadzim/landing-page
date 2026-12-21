@@ -465,6 +465,9 @@
 
 <script>
 const API = '/api/proxy';
+// Escape HTML — semua data dari server/customer wajib lewat sini sebelum masuk innerHTML/atribut.
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 let session = null;
 let produkList = [];
 let varianList = [];
@@ -499,7 +502,7 @@ function toast(msg, type='info') {
   const icons = {success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
   const el = document.createElement('div');
   el.className = `toast ${type}`;
-  el.innerHTML = `<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  el.innerHTML = `<i class="fas ${icons[type]}"></i><span>${esc(msg)}</span>`;
   document.getElementById('toast-container').appendChild(el);
   setTimeout(()=>el.remove(), 3500);
 }
@@ -525,7 +528,7 @@ async function loadProduk() {
     populateKategoriFilter();
     populateProdukSelect();
   } catch(e) {
-    document.getElementById('produk-tbody').innerHTML = `<tr><td colspan="8" class="empty"><i class="fas fa-exclamation-triangle"></i><p>${e.message}</p></td></tr>`;
+    document.getElementById('produk-tbody').innerHTML = `<tr><td colspan="8" class="empty"><i class="fas fa-exclamation-triangle"></i><p>${esc(e.message)}</p></td></tr>`;
     toast('Gagal memuat produk: '+e.message,'error');
   }
 }
@@ -539,9 +542,9 @@ function renderProduk(list) {
   }
   tbody.innerHTML = list.map(p => {
     const imgEl = p.foto
-      ? `<img src="${p.foto}" class="prod-img" alt="${p.nama}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="prod-img-placeholder" style="display:none"><i class="fas fa-image"></i></div>`
+      ? `<img src="${esc(p.foto)}" class="prod-img" alt="${esc(p.nama)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="prod-img-placeholder" style="display:none"><i class="fas fa-image"></i></div>`
       : `<div class="prod-img-placeholder"><i class="fas fa-burger"></i></div>`;
-    const stokEl = `<span class="stock-badge ${(p.stok||0)>0?'ok':'empty'}" onclick="quickStok('${p.idProduk}',${p.stok})">
+    const stokEl = `<span class="stock-badge ${(p.stok||0)>0?'ok':'empty'}" data-id="${esc(p.idProduk)}" data-stok="${Number(p.stok)||0}" onclick="quickStok(this.dataset.id,Number(this.dataset.stok))">
       <i class="fas fa-${(p.stok||0)>0?'check':'xmark'}"></i> ${p.stok||0}
     </span>`;
     const statusEl = p.status==='Aktif'
@@ -551,25 +554,25 @@ function renderProduk(list) {
     return `<tr>
       <td>${imgEl}</td>
       <td>
-        <div style="font-weight:700">${p.nama}</div>
-        ${p.deskripsi?`<div style="font-size:0.72rem;color:var(--muted);margin-top:2px">${p.deskripsi.slice(0,50)}${p.deskripsi.length>50?'...':''}</div>`:''}
+        <div style="font-weight:700">${esc(p.nama)}</div>
+        ${p.deskripsi?`<div style="font-size:0.72rem;color:var(--muted);margin-top:2px">${esc(p.deskripsi.slice(0,50))}${p.deskripsi.length>50?'...':''}</div>`:''}
       </td>
-      <td><span style="font-size:0.78rem;background:var(--bg);padding:3px 8px;border-radius:6px;border:1px solid var(--border)">${p.kategori||'—'}</span></td>
+      <td><span style="font-size:0.78rem;background:var(--bg);padding:3px 8px;border-radius:6px;border:1px solid var(--border)">${esc(p.kategori||'—')}</span></td>
       <td style="font-weight:700">Rp ${(p.harga||0).toLocaleString('id-ID')}</td>
       <td>${stokEl}</td>
       <td>${statusEl}</td>
       <td>
-        <span style="font-size:0.78rem;color:var(--text2);cursor:pointer" onclick="lihatVarian('${p.idProduk}')">
+        <span style="font-size:0.78rem;color:var(--text2);cursor:pointer" data-id="${esc(p.idProduk)}" onclick="lihatVarian(this.dataset.id)">
           <i class="fas fa-tags" style="color:var(--accent)"></i> ${varianCount} varian
         </span>
       </td>
       <td>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-secondary btn-sm btn-icon" onclick="editProduk('${p.idProduk}')" title="Edit"><i class="fas fa-pen"></i></button>
-          <button class="btn ${p.status==='Aktif'?'btn-ok':'btn-secondary'} btn-sm btn-icon" onclick="toggleStatus('${p.idProduk}','${p.status}')" title="${p.status==='Aktif'?'Sembunyikan':'Aktifkan'}">
+          <button class="btn btn-secondary btn-sm btn-icon" data-id="${esc(p.idProduk)}" onclick="editProduk(this.dataset.id)" title="Edit"><i class="fas fa-pen"></i></button>
+          <button class="btn ${p.status==='Aktif'?'btn-ok':'btn-secondary'} btn-sm btn-icon" data-id="${esc(p.idProduk)}" data-status="${esc(p.status)}" onclick="toggleStatus(this.dataset.id,this.dataset.status)" title="${p.status==='Aktif'?'Sembunyikan':'Aktifkan'}">
             <i class="fas fa-${p.status==='Aktif'?'eye-slash':'eye'}"></i>
           </button>
-          <button class="btn btn-danger btn-sm btn-icon" onclick="hapusProduk('${p.idProduk}','${p.nama}')" title="Hapus"><i class="fas fa-trash"></i></button>
+          <button class="btn btn-danger btn-sm btn-icon" data-id="${esc(p.idProduk)}" onclick="hapusProduk(this.dataset.id)" title="Hapus"><i class="fas fa-trash"></i></button>
         </div>
       </td>
     </tr>`;
@@ -592,14 +595,14 @@ function populateKategoriFilter() {
   const kats = [...new Set(produkList.map(p=>p.kategori).filter(Boolean))];
   const el   = document.getElementById('filter-kategori');
   const dl   = document.getElementById('kategori-list');
-  el.innerHTML  = '<option value="">Semua Kategori</option>' + kats.map(k=>`<option value="${k}">${k}</option>`).join('');
-  if(dl) dl.innerHTML = kats.map(k=>`<option value="${k}"/>`).join('');
+  el.innerHTML  = '<option value="">Semua Kategori</option>' + kats.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  if(dl) dl.innerHTML = kats.map(k=>`<option value="${esc(k)}"/>`).join('');
 }
 
 function populateProdukSelect() {
   const sel = document.getElementById('filter-produk-varian');
   const vs  = document.getElementById('v-produk');
-  const opts = produkList.map(p=>`<option value="${p.idProduk}">${p.nama}</option>`).join('');
+  const opts = produkList.map(p=>`<option value="${esc(p.idProduk)}">${esc(p.nama)}</option>`).join('');
   if(sel) sel.innerHTML = '<option value="">Semua Produk</option>' + opts;
   if(vs)  vs.innerHTML  = '<option value="">— Pilih Produk —</option>' + opts;
 }
@@ -709,7 +712,8 @@ async function quickStok(id, current) {
 }
 
 // ── HAPUS PRODUK ─────────────────────────────────────────────
-function hapusProduk(id, nama) {
+function hapusProduk(id) {
+  const nama = produkList.find(x=>x.idProduk===id)?.nama || id;
   showConfirm(
     '🗑️', `Hapus "${nama}"?`,
     'Produk dan semua variannya akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.',
@@ -742,7 +746,7 @@ async function loadVarian() {
     renderVarian(varianList);
     populateTipeFilter();
   } catch(e) {
-    document.getElementById('varian-tbody').innerHTML = `<tr><td colspan="6" class="empty"><i class="fas fa-exclamation-triangle"></i><p>${e.message}</p></td></tr>`;
+    document.getElementById('varian-tbody').innerHTML = `<tr><td colspan="6" class="empty"><i class="fas fa-exclamation-triangle"></i><p>${esc(e.message)}</p></td></tr>`;
   }
 }
 
@@ -755,15 +759,15 @@ function renderVarian(list) {
   tbody.innerHTML = list.map(v => {
     const prodNama = produkList.find(p=>p.idProduk===v.idProduk)?.nama || v.idProduk;
     return `<tr>
-      <td style="font-weight:600">${prodNama}</td>
-      <td><span style="background:var(--accent-s);color:var(--accent);font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:6px">${v.tipeVarian}</span></td>
-      <td style="font-weight:600">${v.namaVarian}</td>
+      <td style="font-weight:600">${esc(prodNama)}</td>
+      <td><span style="background:var(--accent-s);color:var(--accent);font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:6px">${esc(v.tipeVarian)}</span></td>
+      <td style="font-weight:600">${esc(v.namaVarian)}</td>
       <td>${v.hargaTambah>0?`<span style="color:var(--ok);font-weight:700">+Rp ${v.hargaTambah.toLocaleString('id-ID')}</span>`:'<span style="color:var(--muted)">Gratis</span>'}</td>
       <td>${v.status==='Aktif'?'<span class="badge badge-active">Aktif</span>':'<span class="badge badge-hidden">Sembunyikan</span>'}</td>
       <td>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-secondary btn-sm btn-icon" onclick="editVarian('${v.idVarian}')" title="Edit"><i class="fas fa-pen"></i></button>
-          <button class="btn btn-danger btn-sm btn-icon" onclick="hapusVarian('${v.idVarian}','${v.namaVarian}')" title="Hapus"><i class="fas fa-trash"></i></button>
+          <button class="btn btn-secondary btn-sm btn-icon" data-id="${esc(v.idVarian)}" onclick="editVarian(this.dataset.id)" title="Edit"><i class="fas fa-pen"></i></button>
+          <button class="btn btn-danger btn-sm btn-icon" data-id="${esc(v.idVarian)}" onclick="hapusVarian(this.dataset.id)" title="Hapus"><i class="fas fa-trash"></i></button>
         </div>
       </td>
     </tr>`;
@@ -774,8 +778,8 @@ function populateTipeFilter() {
   const tipes = [...new Set(varianList.map(v=>v.tipeVarian).filter(Boolean))];
   const el    = document.getElementById('filter-tipe-varian');
   const dl    = document.getElementById('tipe-list');
-  el.innerHTML = '<option value="">Semua Tipe</option>' + tipes.map(t=>`<option value="${t}">${t}</option>`).join('');
-  if(dl) dl.innerHTML = tipes.map(t=>`<option value="${t}"/>`).join('');
+  el.innerHTML = '<option value="">Semua Tipe</option>' + tipes.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if(dl) dl.innerHTML = tipes.map(t=>`<option value="${esc(t)}"/>`).join('');
 }
 
 function filterVarian() {
@@ -824,7 +828,8 @@ async function saveVarian() {
   finally { btn.disabled=false; btn.innerHTML='<i class="fas fa-check"></i> Simpan Varian'; }
 }
 
-function hapusVarian(id, nama) {
+function hapusVarian(id) {
+  const nama = varianList.find(x=>x.idVarian===id)?.namaVarian || id;
   showConfirm('🗑️',`Hapus varian "${nama}"?`,'Varian akan dihapus permanen.',async()=>{
     try {
       const d = await apiPost('deleteVarian',{idVarian:id});
@@ -872,9 +877,8 @@ async function processFile(file) {
       prog.innerHTML = '<i class="fas fa-check" style="color:var(--ok)"></i> Upload berhasil!';
       setTimeout(()=>prog.style.display='none', 2000);
     } else {
-      prog.innerHTML = '<i class="fas fa-exclamation" style="color:var(--warn)"></i> Upload gagal, foto tidak tersimpan ke Drive.';
-      // Tetap simpan base64 sementara
-      document.getElementById('p-foto').value = '';
+      prog.innerHTML = '<i class="fas fa-exclamation" style="color:var(--warn)"></i> Upload gagal, foto lama tetap dipertahankan.';
+      // Jangan kosongkan p-foto: nilai lama harus tetap tersimpan bila admin menekan Simpan.
     }
   } catch(e) {
     prog.innerHTML = '<i class="fas fa-exclamation" style="color:var(--warn)"></i> Upload gagal.';

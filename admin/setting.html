@@ -579,6 +579,9 @@
 
 <script>
 const API = '/api/proxy';
+// Escape HTML — semua data dari server/customer wajib lewat sini sebelum masuk innerHTML/atribut.
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 let session = null;
 let cssEditor = null;
 
@@ -607,7 +610,7 @@ function toast(msg,type='info'){
   const icons={success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
   const el=document.createElement('div');
   el.className=`toast ${type}`;
-  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${esc(msg)}</span>`;
   document.getElementById('toast-container').appendChild(el);
   setTimeout(()=>el.remove(),3500);
 }

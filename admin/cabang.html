@@ -403,6 +403,9 @@
 
 <script>
 const API = '/api/proxy';
+// Escape HTML — semua data dari server/customer wajib lewat sini sebelum masuk innerHTML/atribut.
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 let session    = null;
 let cabangList = [];
 let selected   = null;
@@ -435,7 +438,7 @@ function toast(msg, type='info') {
   const icons={success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
   const el=document.createElement('div');
   el.className=`toast ${type}`;
-  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${esc(msg)}</span>`;
   document.getElementById('toast-container').appendChild(el);
   setTimeout(()=>el.remove(),3500);
 }
@@ -474,24 +477,24 @@ function renderList(list) {
     return;
   }
   container.innerHTML = list.map(c => `
-    <div class="cabang-card ${selected===c.idCabang?'selected':''}" onclick="selectCabang('${c.idCabang}')">
+    <div class="cabang-card ${selected===c.idCabang?'selected':''}" data-id="${esc(c.idCabang)}" onclick="selectCabang(this.dataset.id)">
       <div class="cabang-icon ${c.status!=='Aktif'?'tutup':''}">
         <i class="fas fa-store"></i>
       </div>
       <div class="cabang-info">
-        <div class="cabang-nama">${c.namaCabang}</div>
-        <div class="cabang-alamat">${c.alamat||'—'}</div>
+        <div class="cabang-nama">${esc(c.namaCabang)}</div>
+        <div class="cabang-alamat">${esc(c.alamat||'—')}</div>
         <div class="cabang-meta">
           <span class="cabang-badge ${c.status==='Aktif'?'aktif':'tutup'}">
-            <i class="fas fa-circle" style="font-size:0.5rem"></i> ${c.status}
+            <i class="fas fa-circle" style="font-size:0.5rem"></i> ${esc(c.status)}
           </span>
-          ${c.noHp?`<span class="cabang-notelp"><i class="fab fa-whatsapp"></i>${c.noHp}</span>`:''}
+          ${c.noHp?`<span class="cabang-notelp"><i class="fab fa-whatsapp"></i>${esc(c.noHp)}</span>`:''}
           ${c.lat&&c.lng?`<span style="font-size:0.68rem;color:var(--muted)"><i class="fas fa-location-dot"></i> ${parseFloat(c.lat).toFixed(4)}, ${parseFloat(c.lng).toFixed(4)}</span>`:''}
         </div>
       </div>
       <div class="cabang-actions">
-        <button class="btn btn-secondary btn-sm btn-icon" onclick="event.stopPropagation();editCabang('${c.idCabang}')" title="Edit"><i class="fas fa-pen"></i></button>
-        <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();hapusCabang('${c.idCabang}','${c.namaCabang}')" title="Hapus"><i class="fas fa-trash"></i></button>
+        <button class="btn btn-secondary btn-sm btn-icon" data-id="${esc(c.idCabang)}" onclick="event.stopPropagation();editCabang(this.dataset.id)" title="Edit"><i class="fas fa-pen"></i></button>
+        <button class="btn btn-danger btn-sm btn-icon" data-id="${esc(c.idCabang)}" onclick="event.stopPropagation();hapusCabang(this.dataset.id)" title="Hapus"><i class="fas fa-trash"></i></button>
       </div>
     </div>`).join('');
 }
@@ -509,39 +512,39 @@ function selectCabang(id) {
 }
 
 function renderDetail(c) {
-  const hasCoord = c.lat && c.lng;
-  const mapsUrl  = hasCoord ? `https://www.google.com/maps?q=${c.lat},${c.lng}` : '';
+  const hasCoord = c.lat && c.lng && isFinite(parseFloat(c.lat)) && isFinite(parseFloat(c.lng));
+  const mapsUrl  = hasCoord ? `https://www.google.com/maps?q=${parseFloat(c.lat)},${parseFloat(c.lng)}` : '';
 
   document.getElementById('detail-body').innerHTML = `
     <div style="margin-bottom:16px;">
-      <div style="font-size:1.1rem;font-weight:800;margin-bottom:4px;">${c.namaCabang}</div>
+      <div style="font-size:1.1rem;font-weight:800;margin-bottom:4px;">${esc(c.namaCabang)}</div>
       <span class="badge ${c.status==='Aktif'?'badge-active':'badge-inactive'}">
-        <i class="fas fa-circle" style="font-size:0.5rem"></i> ${c.status}
+        <i class="fas fa-circle" style="font-size:0.5rem"></i> ${esc(c.status)}
       </span>
     </div>
 
     ${hasCoord ? `
     <div class="map-frame" style="margin-bottom:16px;">
       <iframe
-        src="https://www.google.com/maps?q=${c.lat},${c.lng}&z=16&output=embed"
+        src="https://www.google.com/maps?q=${parseFloat(c.lat)},${parseFloat(c.lng)}&z=16&output=embed"
         allowfullscreen loading="lazy">
       </iframe>
     </div>` : `
-    <div class="map-placeholder" style="margin-bottom:16px;" onclick="editCabang('${c.idCabang}')">
+    <div class="map-placeholder" style="margin-bottom:16px;" data-id="${esc(c.idCabang)}" onclick="editCabang(this.dataset.id)">
       <i class="fas fa-map-location-dot"></i>
       <span>Belum ada koordinat — klik Edit untuk menambahkan</span>
     </div>`}
 
-    <div class="detail-row"><span class="detail-key">ID Cabang</span><span class="detail-val" style="font-family:monospace;font-size:0.78rem">${c.idCabang}</span></div>
-    <div class="detail-row"><span class="detail-key">Alamat</span><span class="detail-val">${c.alamat||'—'}</span></div>
-    <div class="detail-row"><span class="detail-key">No. HP / WA</span><span class="detail-val">${c.noHp||'—'}</span></div>
-    <div class="detail-row"><span class="detail-key">Koordinat</span><span class="detail-val" style="font-size:0.78rem">${hasCoord?`${c.lat}, ${c.lng}`:'—'}</span></div>
+    <div class="detail-row"><span class="detail-key">ID Cabang</span><span class="detail-val" style="font-family:monospace;font-size:0.78rem">${esc(c.idCabang)}</span></div>
+    <div class="detail-row"><span class="detail-key">Alamat</span><span class="detail-val">${esc(c.alamat||'—')}</span></div>
+    <div class="detail-row"><span class="detail-key">No. HP / WA</span><span class="detail-val">${esc(c.noHp||'—')}</span></div>
+    <div class="detail-row"><span class="detail-key">Koordinat</span><span class="detail-val" style="font-size:0.78rem">${hasCoord?`${esc(c.lat)}, ${esc(c.lng)}`:'—'}</span></div>
 
     <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
-      <button class="btn btn-primary btn-sm" onclick="editCabang('${c.idCabang}')"><i class="fas fa-pen"></i> Edit</button>
-      ${hasCoord?`<a class="btn btn-secondary btn-sm" href="${mapsUrl}" target="_blank"><i class="fas fa-map-location-dot"></i> Buka Maps</a>`:''}
+      <button class="btn btn-primary btn-sm" data-id="${esc(c.idCabang)}" onclick="editCabang(this.dataset.id)"><i class="fas fa-pen"></i> Edit</button>
+      ${hasCoord?`<a class="btn btn-secondary btn-sm" href="${esc(mapsUrl)}" target="_blank"><i class="fas fa-map-location-dot"></i> Buka Maps</a>`:''}
       ${c.noHp?`<a class="btn btn-ok btn-sm" href="https://wa.me/${c.noHp.replace(/\D/g,'')}" target="_blank"><i class="fab fa-whatsapp"></i> WA</a>`:''}
-      <button class="btn btn-danger btn-sm" onclick="hapusCabang('${c.idCabang}','${c.namaCabang}')"><i class="fas fa-trash"></i> Hapus</button>
+      <button class="btn btn-danger btn-sm" data-id="${esc(c.idCabang)}" onclick="hapusCabang(this.dataset.id)"><i class="fas fa-trash"></i> Hapus</button>
     </div>
   `;
 }
@@ -662,7 +665,8 @@ async function saveCabang() {
 }
 
 // ── HAPUS ─────────────────────────────────────────────────────
-function hapusCabang(id, nama) {
+function hapusCabang(id) {
+  const nama = cabangList.find(x=>x.idCabang===id)?.namaCabang || id;
   showConfirm('🗑️',`Hapus cabang "${nama}"?`,
     'Cabang akan dihapus permanen. Pastikan tidak ada order aktif di cabang ini.',
     async () => {
