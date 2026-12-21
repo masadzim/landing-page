@@ -431,6 +431,9 @@
 
 <script>
 const API = '/api/proxy';
+// Escape HTML — semua data dari server/customer wajib lewat sini sebelum masuk innerHTML/atribut.
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 let session   = null;
 let promoList = [];
 let viewMode  = 'card';
@@ -463,7 +466,7 @@ function toast(msg, type='info') {
   const icons={success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
   const el=document.createElement('div');
   el.className=`toast ${type}`;
-  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${esc(msg)}</span>`;
   document.getElementById('toast-container').appendChild(el);
   setTimeout(()=>el.remove(),3500);
 }
@@ -494,7 +497,7 @@ function getCountdown(p) {
 function fDateTime(str) {
   if (!str) return '—';
   try { return new Date(str).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
-  catch(e) { return str; }
+  catch(e) { return esc(str); }
 }
 
 // ── LOAD PROMO ───────────────────────────────────────────────
@@ -563,8 +566,8 @@ function renderCardView(list) {
     return `
     <div class="promo-card ${status==='aktif'?'':'nonaktif'}">
       <div class="promo-card-header">
-        <div class="promo-kode">${p.kodePromo}</div>
-        <div class="promo-nama">${p.namaPromo}</div>
+        <div class="promo-kode">${esc(p.kodePromo)}</div>
+        <div class="promo-nama">${esc(p.namaPromo)}</div>
         <div class="promo-diskon">${fRp(p.nilaiDiskon)}</div>
       </div>
       <div class="promo-card-body">
@@ -573,7 +576,7 @@ function renderCardView(list) {
           ${p.minBelanja>0?`<span class="promo-tag">Min. ${fRp(p.minBelanja)}</span>`:'<span class="promo-tag ok">No Min.</span>'}
           ${countdown?`<span class="countdown ${countdown.cls}">${countdown.label}</span>`:''}
         </div>
-        ${p.deskripsi?`<div class="promo-desc">${p.deskripsi}</div>`:''}
+        ${p.deskripsi?`<div class="promo-desc">${esc(p.deskripsi)}</div>`:''}
         <div class="promo-validity">
           <i class="fas fa-calendar-days"></i>
           ${p.waktuMulai?fDateTime(p.waktuMulai):'Sekarang'}
@@ -581,11 +584,11 @@ function renderCardView(list) {
           ${p.waktuBerakhir?fDateTime(p.waktuBerakhir):'Tidak terbatas'}
         </div>
         <div class="promo-actions">
-          <button class="btn btn-secondary btn-sm" onclick="editPromo('${p.kodePromo}')"><i class="fas fa-pen"></i> Edit</button>
-          <button class="btn ${status==='aktif'?'btn-secondary':'btn-primary'} btn-sm" onclick="togglePromoStatus('${p.kodePromo}','${p.status}')">
+          <button class="btn btn-secondary btn-sm" data-kode="${esc(p.kodePromo)}" onclick="editPromo(this.dataset.kode)"><i class="fas fa-pen"></i> Edit</button>
+          <button class="btn ${status==='aktif'?'btn-secondary':'btn-primary'} btn-sm" data-kode="${esc(p.kodePromo)}" data-status="${esc(p.status)}" onclick="togglePromoStatus(this.dataset.kode,this.dataset.status)">
             <i class="fas fa-${status==='aktif'?'pause':'play'}"></i> ${status==='aktif'?'Nonaktifkan':'Aktifkan'}
           </button>
-          <button class="btn btn-danger btn-sm btn-icon" onclick="hapusPromo('${p.kodePromo}')" title="Hapus"><i class="fas fa-trash"></i></button>
+          <button class="btn btn-danger btn-sm btn-icon" data-kode="${esc(p.kodePromo)}" onclick="hapusPromo(this.dataset.kode)" title="Hapus"><i class="fas fa-trash"></i></button>
         </div>
       </div>
     </div>`;
@@ -604,8 +607,8 @@ function renderTableView(list) {
     const badgeCls = status==='aktif'?'badge-active':status==='expired'?'badge-expired':'badge-inactive';
     const badgeTxt = status==='aktif'?'Aktif':status==='expired'?'Expired':status==='belum'?'Belum Mulai':'Nonaktif';
     return `<tr>
-      <td><span style="font-family:monospace;font-weight:800;color:var(--accent);font-size:0.9rem">${p.kodePromo}</span></td>
-      <td style="font-weight:600">${p.namaPromo}</td>
+      <td><span style="font-family:monospace;font-weight:800;color:var(--accent);font-size:0.9rem">${esc(p.kodePromo)}</span></td>
+      <td style="font-weight:600">${esc(p.namaPromo)}</td>
       <td style="font-weight:700;color:var(--ok)">${fRp(p.nilaiDiskon)}</td>
       <td>${p.minBelanja>0?fRp(p.minBelanja):'<span style="color:var(--muted)">—</span>'}</td>
       <td style="font-size:0.78rem;color:var(--text2)">${p.waktuMulai?fDateTime(p.waktuMulai):'—'}</td>
@@ -613,8 +616,8 @@ function renderTableView(list) {
       <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
       <td>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-secondary btn-sm btn-icon" onclick="editPromo('${p.kodePromo}')" title="Edit"><i class="fas fa-pen"></i></button>
-          <button class="btn btn-danger btn-sm btn-icon" onclick="hapusPromo('${p.kodePromo}')" title="Hapus"><i class="fas fa-trash"></i></button>
+          <button class="btn btn-secondary btn-sm btn-icon" data-kode="${esc(p.kodePromo)}" onclick="editPromo(this.dataset.kode)" title="Edit"><i class="fas fa-pen"></i></button>
+          <button class="btn btn-danger btn-sm btn-icon" data-kode="${esc(p.kodePromo)}" onclick="hapusPromo(this.dataset.kode)" title="Hapus"><i class="fas fa-trash"></i></button>
         </div>
       </td>
     </tr>`;

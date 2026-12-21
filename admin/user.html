@@ -370,6 +370,9 @@
 
 <script>
 const API = '/api/proxy';
+// Escape HTML — semua data dari server/customer wajib lewat sini sebelum masuk innerHTML/atribut.
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 let session  = null;
 let userList = [];
 let cabangList = [];
@@ -411,7 +414,7 @@ function toast(msg,type='info'){
   const icons={success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
   const el=document.createElement('div');
   el.className=`toast ${type}`;
-  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${esc(msg)}</span>`;
   document.getElementById('toast-container').appendChild(el);
   setTimeout(()=>el.remove(),3500);
 }
@@ -462,23 +465,23 @@ function renderTable(list) {
     const cabang = cabangList.find(c=>c.idCabang===u.idCabang);
     const isMe  = u.id === session.userId;
     return `<tr>
-      <td><div class="avatar-cell" style="background:${color}">${ini}</div></td>
+      <td><div class="avatar-cell" style="background:${color}">${esc(ini)}</div></td>
       <td>
-        <div style="font-weight:700">${u.nama} ${isMe?'<span style="font-size:0.68rem;background:var(--accent-s);color:var(--accent);padding:1px 6px;border-radius:4px;font-weight:600">Kamu</span>':''}</div>
+        <div style="font-weight:700">${esc(u.nama)} ${isMe?'<span style="font-size:0.68rem;background:var(--accent-s);color:var(--accent);padding:1px 6px;border-radius:4px;font-weight:600">Kamu</span>':''}</div>
       </td>
-      <td><code style="font-size:0.82rem;background:var(--bg);padding:2px 8px;border-radius:6px;border:1px solid var(--border)">${u.username}</code></td>
+      <td><code style="font-size:0.82rem;background:var(--bg);padding:2px 8px;border-radius:6px;border:1px solid var(--border)">${esc(u.username)}</code></td>
       <td>
         <span class="role-badge" style="background:${ROLE_BG[u.role]||'var(--bg)'};color:${ROLE_COLORS[u.role]||'var(--text2)'}">
-          <i class="fas ${ROLE_ICONS[u.role]||'fa-user'}"></i> ${u.role}
+          <i class="fas ${ROLE_ICONS[u.role]||'fa-user'}"></i> ${esc(u.role)}
         </span>
       </td>
-      <td style="font-size:0.78rem;color:var(--text2)">${u.noHP||'—'}</td>
-      <td style="font-size:0.78rem;color:var(--text2)">${cabang?cabang.namaCabang:(u.idCabang||'<span style="color:var(--muted)">Rolling</span>')}</td>
+      <td style="font-size:0.78rem;color:var(--text2)">${esc(u.noHP||'—')}</td>
+      <td style="font-size:0.78rem;color:var(--text2)">${cabang?esc(cabang.namaCabang):(u.idCabang?esc(u.idCabang):'<span style="color:var(--muted)">Rolling</span>')}</td>
       <td>
         <div style="display:flex;gap:6px;">
-          <button class="btn btn-secondary btn-sm btn-icon" onclick="editUser('${u.id}')" title="Edit"><i class="fas fa-pen"></i></button>
-          <button class="btn btn-secondary btn-sm btn-icon" onclick="openResetPw('${u.id}','${u.nama}')" title="Reset Password"><i class="fas fa-key"></i></button>
-          ${!isMe?`<button class="btn btn-danger btn-sm btn-icon" onclick="hapusUser('${u.id}','${u.nama}')" title="Hapus"><i class="fas fa-trash"></i></button>`:''}
+          <button class="btn btn-secondary btn-sm btn-icon" data-id="${esc(u.id)}" onclick="editUser(this.dataset.id)" title="Edit"><i class="fas fa-pen"></i></button>
+          <button class="btn btn-secondary btn-sm btn-icon" data-id="${esc(u.id)}" onclick="openResetPw(this.dataset.id)" title="Reset Password"><i class="fas fa-key"></i></button>
+          ${!isMe?`<button class="btn btn-danger btn-sm btn-icon" data-id="${esc(u.id)}" onclick="hapusUser(this.dataset.id)" title="Hapus"><i class="fas fa-trash"></i></button>`:''}
         </div>
       </td>
     </tr>`;
@@ -488,7 +491,7 @@ function renderTable(list) {
 function populateCabangSelect() {
   const sel = document.getElementById('u-cabang');
   sel.innerHTML = '<option value="">— Tidak terikat cabang (rolling) —</option>' +
-    cabangList.map(c=>`<option value="${c.idCabang}">${c.namaCabang}</option>`).join('');
+    cabangList.map(c=>`<option value="${esc(c.idCabang)}">${esc(c.namaCabang)}</option>`).join('');
 }
 
 // ── MODAL ────────────────────────────────────────────────────
@@ -580,7 +583,8 @@ async function saveUser() {
 }
 
 // ── RESET PASSWORD ───────────────────────────────────────────
-function openResetPw(id, nama) {
+function openResetPw(id) {
+  const nama = userList.find(x=>x.id===id)?.nama || id;
   document.getElementById('rp-id').value  = id;
   document.getElementById('rp-nama').textContent = nama;
   document.getElementById('rp-password').value   = '';
@@ -606,7 +610,8 @@ async function doResetPassword() {
 }
 
 // ── HAPUS ─────────────────────────────────────────────────────
-function hapusUser(id, nama) {
+function hapusUser(id) {
+  const nama = userList.find(x=>x.id===id)?.nama || id;
   showConfirm('🗑️',`Hapus user "${nama}"?`,
     'Akun akan dihapus permanen. User tidak bisa login setelah ini.',
     async()=>{

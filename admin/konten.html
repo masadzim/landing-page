@@ -354,6 +354,9 @@
 
 <script>
 const API = '/api/proxy';
+// Escape HTML — semua data dari server/customer wajib lewat sini sebelum masuk innerHTML/atribut.
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 let session = null;
 let galeriList = [], pengumumanList = [];
 let imgMethod = { galeri: 'upload' };
@@ -380,7 +383,7 @@ function toast(msg,type='info'){
   const icons={success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
   const el=document.createElement('div');
   el.className=`toast ${type}`;
-  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${esc(msg)}</span>`;
   document.getElementById('toast-container').appendChild(el);
   setTimeout(()=>el.remove(),3500);
 }
@@ -406,7 +409,7 @@ function closeConfirm(){document.getElementById('confirm-overlay').classList.rem
 function fDateTime(str) {
   if (!str) return '—';
   try { return new Date(str).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
-  catch(e) { return str; }
+  catch(e) { return esc(str); }
 }
 function toLocalInput(str) {
   if (!str) return '';
@@ -454,7 +457,7 @@ async function processFile(file,target) {
       prog.innerHTML = '<i class="fas fa-exclamation" style="color:var(--warn)"></i> Upload gagal.';
     }
   } catch(e) {
-    prog.innerHTML = '<i class="fas fa-exclamation" style="color:var(--warn)"></i> Upload gagal: '+e.message;
+    prog.innerHTML = '<i class="fas fa-exclamation" style="color:var(--warn)"></i> Upload gagal: '+esc(e.message);
   }
 }
 
@@ -525,7 +528,7 @@ async function loadGaleri() {
     galeriList = d.galeri || [];
     renderGaleri();
   } catch(e) {
-    document.getElementById('galeri-grid').innerHTML = `<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>${e.message}</p></div>`;
+    document.getElementById('galeri-grid').innerHTML = `<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>${esc(e.message)}</p></div>`;
   }
 }
 
@@ -539,20 +542,81 @@ function renderGaleri() {
   grid.innerHTML = galeriList.map(g => `
     <div class="galeri-card ${g.status!=='Aktif'?'hidden-item':''}">
       <div class="galeri-img-wrap">
-        <img src="${g.gambar}" alt="${g.judul||''}" onerror="this.src='https://via.placeholder.com/300x160?text=Gagal+Muat'">
-        <span class="order-badge">#${g.urutan}</span>
+        <img src="${esc(g.gambar)}" alt="${esc(g.judul||'')}" onerror="this.src='https://via.placeholder.com/300x160?text=Gagal+Muat'">
+        <span class="order-badge">#${esc(g.urutan)}</span>
       </div>
       <div class="galeri-body">
-        <div class="galeri-title">${g.judul || '<span style="color:var(--muted)">Tanpa judul</span>'}</div>
+        <div class="galeri-title">${g.judul ? esc(g.judul) : '<span style="color:var(--muted)">Tanpa judul</span>'}</div>
         <div class="galeri-actions">
-          <button class="btn btn-secondary btn-sm btn-icon" onclick="editGaleri('${g.id}')" title="Edit"><i class="fas fa-pen"></i></button>
-          <button class="btn ${g.status==='Aktif'?'btn-ok':'btn-secondary'} btn-sm btn-icon" onclick="toggleGaleriStatus('${g.id}','${g.status}')" title="${g.status==='Aktif'?'Sembunyikan':'Aktifkan'}">
+          <button class="btn btn-secondary btn-sm btn-icon" data-id="${esc(g.id)}" onclick="editGaleri(this.dataset.id)" title="Edit"><i class="fas fa-pen"></i></button>
+          <button class="btn ${g.status==='Aktif'?'btn-ok':'btn-secondary'} btn-sm btn-icon" data-id="${esc(g.id)}" data-status="${esc(g.status)}" onclick="toggleGaleriStatus(this.dataset.id,this.dataset.status)" title="${g.status==='Aktif'?'Sembunyikan':'Aktifkan'}">
             <i class="fas fa-${g.status==='Aktif'?'eye-slash':'eye'}"></i>
           </button>
-          <button class="btn btn-danger btn-sm btn-icon" onclick="hapusGaleri('${g.id}')" title="Hapus"><i class="fas fa-trash"></i></button>
+          <button class="btn btn-danger btn-sm btn-icon" data-id="${esc(g.id)}" onclick="hapusGaleri(this.dataset.id)" title="Hapus"><i class="fas fa-trash"></i></button>
         </div>
       </div>
     </div>`).join('');
+}
+
+
+// ── GALERI: modal / simpan / edit / toggle / hapus ────────────
+function openGaleriModal(data=null) {
+  document.getElementById('modal-galeri-title').textContent = data ? 'Edit Foto Galeri' : 'Tambah Foto Galeri';
+  document.getElementById('g-id').value     = data?.id||'';
+  document.getElementById('g-judul').value  = data?.judul||'';
+  document.getElementById('g-urutan').value = data?.urutan ?? '';
+  document.getElementById('g-status').value = data?.status||'Aktif';
+  resetImgArea('galeri');
+  setExistingImg('galeri', data?.gambar||'');
+  document.getElementById('modal-galeri').classList.add('open');
+  setTimeout(()=>document.getElementById('g-judul').focus(),100);
+}
+function editGaleri(id) { const g = galeriList.find(x=>x.id===id); if(g) openGaleriModal(g); }
+
+async function saveGaleri() {
+  const gambar = (imgMethod.galeri==='url'
+    ? document.getElementById('g-gambar-url').value.trim()
+    : document.getElementById('g-gambar').value.trim());
+  if (!gambar) { toast('Gambar wajib diisi (upload file atau link URL).','error'); return; }
+
+  const btn = document.getElementById('btn-save-galeri');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+  try {
+    const d = await apiPost('saveGaleri', {
+      data: JSON.stringify({
+        id:     document.getElementById('g-id').value||undefined,
+        judul:  document.getElementById('g-judul').value.trim(),
+        gambar,
+        urutan: Number(document.getElementById('g-urutan').value)||0,
+        status: document.getElementById('g-status').value,
+      })
+    });
+    if(d.success) { toast('Foto galeri disimpan!','success'); closeModal('modal-galeri'); loadGaleri(); }
+    else toast(d.error||'Gagal menyimpan galeri.','error');
+  } catch(e) { toast('Error: '+e.message,'error'); }
+  finally { btn.disabled=false; btn.innerHTML='<i class="fas fa-check"></i> Simpan'; }
+}
+
+async function toggleGaleriStatus(id, current) {
+  const g = galeriList.find(x=>x.id===id);
+  if (!g) return;
+  const newStatus = current==='Aktif'?'Sembunyikan':'Aktif';
+  try {
+    const d = await apiPost('saveGaleri', { data: JSON.stringify({ ...g, status:newStatus }) });
+    if(d.success) { toast(`Foto galeri ${newStatus==='Aktif'?'ditampilkan':'disembunyikan'}.`,'success'); loadGaleri(); }
+    else toast(d.error||'Gagal.','error');
+  } catch(e) { toast('Gagal.','error'); }
+}
+
+function hapusGaleri(id) {
+  const g = galeriList.find(x=>x.id===id);
+  showConfirm('🗑️','Hapus foto galeri ini?',`"${g?.judul||'Tanpa judul'}" akan dihapus permanen dari galeri.`,async()=>{
+    try {
+      const d = await apiPost('deleteGaleri',{id});
+      if(d.success){toast('Foto galeri dihapus.','success');loadGaleri();}
+      else toast(d.error||'Gagal menghapus.','error');
+    } catch(e) { toast('Gagal.','error'); }
+  });
 }
 
 async function loadPengumuman() {
@@ -562,7 +626,7 @@ async function loadPengumuman() {
     pengumumanList = d.pengumuman || [];
     renderPengumuman();
   } catch(e) {
-    document.getElementById('pengumuman-list').innerHTML = `<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>${e.message}</p></div>`;
+    document.getElementById('pengumuman-list').innerHTML = `<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>${esc(e.message)}</p></div>`;
   }
 }
 
@@ -584,7 +648,7 @@ function renderPengumuman() {
     <div class="pengumuman-item">
       <div class="pengumuman-icon"><i class="fas fa-bullhorn"></i></div>
       <div class="pengumuman-info">
-        <div class="pengumuman-teks">${p.teks}</div>
+        <div class="pengumuman-teks">${esc(p.teks)}</div>
         <div class="pengumuman-meta">
           ${p.link?`<i class="fas fa-link"></i> Link aktif &nbsp;·&nbsp;`:''}
           ${p.waktuMulai?'Mulai '+fDateTime(p.waktuMulai):'Langsung aktif'}
@@ -593,11 +657,11 @@ function renderPengumuman() {
       </div>
       ${getPengumumanStatusBadge(p)}
       <div class="pengumuman-actions">
-        <button class="btn btn-secondary btn-sm btn-icon" onclick="editPengumuman('${p.id}')" title="Edit"><i class="fas fa-pen"></i></button>
-        <button class="btn ${p.status==='Aktif'?'btn-ok':'btn-secondary'} btn-sm btn-icon" onclick="togglePengumumanStatus('${p.id}','${p.status}')" title="${p.status==='Aktif'?'Nonaktifkan':'Aktifkan'}">
+        <button class="btn btn-secondary btn-sm btn-icon" data-id="${esc(p.id)}" onclick="editPengumuman(this.dataset.id)" title="Edit"><i class="fas fa-pen"></i></button>
+        <button class="btn ${p.status==='Aktif'?'btn-ok':'btn-secondary'} btn-sm btn-icon" data-id="${esc(p.id)}" data-status="${esc(p.status)}" onclick="togglePengumumanStatus(this.dataset.id,this.dataset.status)" title="${p.status==='Aktif'?'Nonaktifkan':'Aktifkan'}">
           <i class="fas fa-${p.status==='Aktif'?'pause':'play'}"></i>
         </button>
-        <button class="btn btn-danger btn-sm btn-icon" onclick="hapusPengumuman('${p.id}')" title="Hapus"><i class="fas fa-trash"></i></button>
+        <button class="btn btn-danger btn-sm btn-icon" data-id="${esc(p.id)}" onclick="hapusPengumuman(this.dataset.id)" title="Hapus"><i class="fas fa-trash"></i></button>
       </div>
     </div>`).join('');
 }

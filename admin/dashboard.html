@@ -631,6 +631,9 @@
 
 <script>
 const API = '/api/proxy';
+// Escape HTML — semua data dari server/customer wajib lewat sini sebelum masuk innerHTML/atribut.
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 
 let session       = null;
 let currentPage = 'overview';
@@ -655,7 +658,7 @@ function statusBadge(s) {
     'Baru':'baru','Diproses':'diproses','Siap':'siap',
     'Diantar':'diantar','Diambil':'diambil','Selesai':'selesai','Batal':'batal'
   };
-  return `<span class="badge ${m[s]||''}">${s}</span>`;
+  return `<span class="badge ${m[s]||''}">${esc(s)}</span>`;
 }
 function bayarBadge(b) {
   const u=(b||'').toUpperCase();
@@ -670,7 +673,7 @@ function sumberBadge(s) {
 }
 function timeAgo(tsStr) {
   const ts = parseTS(tsStr);
-  if (!ts) return tsStr||'—';
+  if (!ts) return esc(tsStr||'—');
   const diff = Date.now() - ts.getTime();
   if (diff < 60000)  return Math.floor(diff/1000) + 'd lalu';
   if (diff < 3600000)return Math.floor(diff/60000) + 'm lalu';
@@ -741,7 +744,7 @@ function toast(msg, type='info') {
   const icons = { success:'fa-circle-check', error:'fa-circle-xmark', info:'fa-circle-info' };
   const el = document.createElement('div');
   el.className = `toast ${type}`;
-  el.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i><span>${msg}</span>`;
+  el.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i><span>${esc(msg)}</span>`;
   document.getElementById('toast-container').appendChild(el);
   setTimeout(()=>el.remove(), 3500);
 }
@@ -921,16 +924,16 @@ function renderOrdersTable(orders) {
   }
   tbody.innerHTML = active.map(o=>`
     <tr>
-      <td><span class="fw-700 text-accent" style="cursor:pointer" onclick="showOrderDetail('${o.orderId}')">#${o.orderId}</span></td>
+      <td><span class="fw-700 text-accent" style="cursor:pointer" data-id="${esc(o.orderId)}" onclick="showOrderDetail(this.dataset.id)">#${esc(o.orderId)}</span></td>
       <td style="font-size:0.78rem;color:var(--muted)">${timeAgo(o.timestamp)}</td>
-      <td><div class="fw-700">${o.nama||'—'}</div><div style="font-size:0.72rem;color:var(--muted)">${o.pengiriman||''}</div></td>
-      <td style="font-size:0.78rem;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.items||'—'}</td>
-      <td class="fw-700">${o.total||'—'}</td>
+      <td><div class="fw-700">${esc(o.nama||'—')}</div><div style="font-size:0.72rem;color:var(--muted)">${esc(o.pengiriman||'')}</div></td>
+      <td style="font-size:0.78rem;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.items||'—')}</td>
+      <td class="fw-700">${esc(o.total||'—')}</td>
       <td>${bayarBadge(o.pembayaran)}</td>
-      <td id="sb-${o.orderId}">${statusBadge(o.status)}</td>
-      <td style="font-size:0.78rem;color:var(--muted)">${o.idCabang||'—'}</td>
+      <td id="sb-${esc(o.orderId)}">${statusBadge(o.status)}</td>
+      <td style="font-size:0.78rem;color:var(--muted)">${esc(o.idCabang||'—')}</td>
       <td>
-        <select class="status-select" onchange="updateStatus('${o.orderId}',this)">
+        <select class="status-select" data-id="${esc(o.orderId)}" onchange="updateStatus(this.dataset.id,this)">
           ${VALID_STATUS.map(s=>`<option value="${s}"${s===o.status?' selected':''}>${s}</option>`).join('')}
         </select>
       </td>
@@ -976,29 +979,29 @@ function showOrderDetail(orderId) {
   modal.innerHTML = `
     <div class="modal-header">
       <div>
-        <div class="modal-title">#${o.orderId}</div>
-        <div style="font-size:0.75rem;color:var(--muted);margin-top:2px">${o.timestamp||''}</div>
+        <div class="modal-title">#${esc(o.orderId)}</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:2px">${esc(o.timestamp||'')}</div>
       </div>
       <button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button>
     </div>
     <div class="modal-body">
-      <div class="modal-row"><span class="key">Pelanggan</span><span class="val fw-700">${o.nama||'—'}</span></div>
-      <div class="modal-row"><span class="key">WhatsApp</span><span class="val">${o.noWA||'—'}</span></div>
-      <div class="modal-row"><span class="key">Pengiriman</span><span class="val">${o.pengiriman||'—'}</span></div>
-      ${o.alamat&&o.alamat!=='-'?`<div class="modal-row"><span class="key">Alamat</span><span class="val">${o.alamat}</span></div>`:''}
-      <div class="modal-row"><span class="key">Ongkir</span><span class="val">${o.ongkir||'Gratis'}</span></div>
+      <div class="modal-row"><span class="key">Pelanggan</span><span class="val fw-700">${esc(o.nama||'—')}</span></div>
+      <div class="modal-row"><span class="key">WhatsApp</span><span class="val">${esc(o.noWA||'—')}</span></div>
+      <div class="modal-row"><span class="key">Pengiriman</span><span class="val">${esc(o.pengiriman||'—')}</span></div>
+      ${o.alamat&&o.alamat!=='-'?`<div class="modal-row"><span class="key">Alamat</span><span class="val">${esc(o.alamat)}</span></div>`:''}
+      <div class="modal-row"><span class="key">Ongkir</span><span class="val">${esc(o.ongkir||'Gratis')}</span></div>
       <div class="modal-divider"></div>
       <div class="modal-row"><span class="key">Pembayaran</span><span class="val">${bayarBadge(o.pembayaran)}</span></div>
       <div class="modal-row"><span class="key">Status</span><span class="val">${statusBadge(o.status)}</span></div>
       <div class="modal-row"><span class="key">Sumber</span><span class="val">${sumberBadge(o.sumber)}</span></div>
-      <div class="modal-row"><span class="key">Cabang</span><span class="val">${o.idCabang||'—'}</span></div>
+      <div class="modal-row"><span class="key">Cabang</span><span class="val">${esc(o.idCabang||'—')}</span></div>
       <div class="modal-divider"></div>
       <div style="font-size:0.78rem;font-weight:600;color:var(--text2);margin-bottom:8px;">PESANAN</div>
-      <div class="modal-items">${(o.items||'—').split(',').map(i=>`• ${i.trim()}`).join('<br>')}</div>
+      <div class="modal-items">${(o.items||'—').split(',').map(i=>`• ${esc(i.trim())}`).join('<br>')}</div>
       <div class="modal-divider"></div>
-      <div class="modal-row"><span class="key fw-700">TOTAL</span><span class="val fw-700 text-accent" style="font-size:1.05rem">${o.total||'—'}</span></div>
-      ${o.linkBukti&&o.linkBukti!=='-'?`<div class="modal-row"><span class="key">Bukti Bayar</span><span class="val"><a href="${o.linkBukti}" target="_blank" style="color:var(--accent)"><i class="fas fa-image"></i> Lihat</a></span></div>`:''}
-      ${o.userLat?`<div class="modal-row"><span class="key">Lokasi</span><span class="val"><a href="http://googleusercontent.com/maps.google.com/${o.userLat},${o.userLng}" target="_blank" style="color:var(--accent)"><i class="fas fa-location-dot"></i> Maps</a></span></div>`:''}
+      <div class="modal-row"><span class="key fw-700">TOTAL</span><span class="val fw-700 text-accent" style="font-size:1.05rem">${esc(o.total||'—')}</span></div>
+      ${o.linkBukti&&o.linkBukti!=='-'?`<div class="modal-row"><span class="key">Bukti Bayar</span><span class="val"><a href="${esc(o.linkBukti)}" target="_blank" rel="noopener" style="color:var(--accent)"><i class="fas fa-image"></i> Lihat</a></span></div>`:''}
+      ${o.userLat?`<div class="modal-row"><span class="key">Lokasi</span><span class="val"><a href="https://www.google.com/maps?q=${encodeURIComponent(o.userLat)},${encodeURIComponent(o.userLng)}" target="_blank" style="color:var(--accent)"><i class="fas fa-location-dot"></i> Maps</a></span></div>`:''}
     </div>`;
   document.getElementById('modal-overlay').classList.add('open');
 }
@@ -1028,20 +1031,20 @@ async function loadAllOrders() {
     }
     tbody.innerHTML = orders.map(o=>`
       <tr>
-        <td><span class="fw-700 text-accent" style="cursor:pointer;font-size:0.78rem" onclick="showOrderDetail('${o.orderId}')">#${o.orderId}</span></td>
+        <td><span class="fw-700 text-accent" style="cursor:pointer;font-size:0.78rem" data-id="${esc(o.orderId)}" onclick="showOrderDetail(this.dataset.id)">#${esc(o.orderId)}</span></td>
         <td style="font-size:0.72rem;color:var(--muted);white-space:nowrap">${timeAgo(o.timestamp)}</td>
-        <td class="fw-700">${o.nama||'—'}</td>
-        <td style="font-size:0.72rem">${o.noWA||'—'}</td>
-        <td style="font-size:0.75rem;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.items||'—'}</td>
-        <td class="fw-700">${o.total||'—'}</td>
+        <td class="fw-700">${esc(o.nama||'—')}</td>
+        <td style="font-size:0.72rem">${esc(o.noWA||'—')}</td>
+        <td style="font-size:0.75rem;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.items||'—')}</td>
+        <td class="fw-700">${esc(o.total||'—')}</td>
         <td>${bayarBadge(o.pembayaran)}</td>
-        <td style="font-size:0.75rem">${o.pengiriman||'—'}</td>
+        <td style="font-size:0.75rem">${esc(o.pengiriman||'—')}</td>
         <td>${statusBadge(o.status)}</td>
-        <td style="font-size:0.75rem;color:var(--muted)">${o.idCabang||'—'}</td>
+        <td style="font-size:0.75rem;color:var(--muted)">${esc(o.idCabang||'—')}</td>
         <td>${sumberBadge(o.sumber)}</td>
-        <td>${o.linkBukti&&o.linkBukti!=='-'?`<a href="${o.linkBukti}" target="_blank" style="color:var(--accent);font-size:0.78rem"><i class="fas fa-image"></i></a>`:'—'}</td>
+        <td>${o.linkBukti&&o.linkBukti!=='-'?`<a href="${esc(o.linkBukti)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:0.78rem"><i class="fas fa-image"></i></a>`:'—'}</td>
         <td>
-          <select class="status-select" onchange="updateStatus('${o.orderId}',this)">
+          <select class="status-select" data-id="${esc(o.orderId)}" onchange="updateStatus(this.dataset.id,this)">
             ${VALID_STATUS.map(s=>`<option value="${s}"${s===o.status?' selected':''}>${s}</option>`).join('')}
           </select>
         </td>
@@ -1082,7 +1085,7 @@ async function loadProduk() {
     document.getElementById('produk-tbody').innerHTML = list.map((p,i)=>`
       <tr>
         <td>${i+1}</td>
-        <td class="fw-700">${p.nama}</td>
+        <td class="fw-700">${esc(p.nama)}</td>
         <td>${p.qty} pcs</td>
         <td>
           <div style="display:flex;align-items:center;gap:8px">
@@ -1121,7 +1124,7 @@ async function loadCabangLaporan() {
 
     document.getElementById('cabang-tbody').innerHTML = list.map(c=>`
       <tr>
-        <td class="fw-700">${c.namaCabang}</td>
+        <td class="fw-700">${esc(c.namaCabang)}</td>
         <td>${c.totalOrder}</td>
         <td class="text-ok fw-700">${c.countSelesai}</td>
         <td class="text-err">${c.countBatal}</td>
@@ -1148,8 +1151,8 @@ async function loadRushHour() {
     const perJam = d.perJam||[];
     const maxJam = perJam.reduce((a,b)=>b.totalOrder>a.totalOrder?b:a,perJam[0]||{});
     document.getElementById('rush-kpis').innerHTML = `
-      <div class="kpi-card accent"><div class="kpi-header"><span class="kpi-label">Jam Puncak</span><div class="kpi-icon accent"><i class="fas fa-fire"></i></div></div><div class="kpi-value">${d.jamPuncak||'—'}</div><div class="kpi-sub">${maxJam.totalOrder||0} order</div></div>
-      <div class="kpi-card ok"><div class="kpi-header"><span class="kpi-label">Jam Tersibuk (Top 3)</span><div class="kpi-icon ok"><i class="fas fa-clock"></i></div></div><div class="kpi-value" style="font-size:1rem">${perJam.filter(j=>j.totalOrder>0).sort((a,b)=>b.totalOrder-a.totalOrder).slice(0,3).map(j=>j.label).join(', ')||'—'}</div><div class="kpi-sub">Jam dengan order terbanyak</div></div>
+      <div class="kpi-card accent"><div class="kpi-header"><span class="kpi-label">Jam Puncak</span><div class="kpi-icon accent"><i class="fas fa-fire"></i></div></div><div class="kpi-value">${esc(d.jamPuncak||'—')}</div><div class="kpi-sub">${maxJam.totalOrder||0} order</div></div>
+      <div class="kpi-card ok"><div class="kpi-header"><span class="kpi-label">Jam Tersibuk (Top 3)</span><div class="kpi-icon ok"><i class="fas fa-clock"></i></div></div><div class="kpi-value" style="font-size:1rem">${perJam.filter(j=>j.totalOrder>0).sort((a,b)=>b.totalOrder-a.totalOrder).slice(0,3).map(j=>esc(j.label)).join(', ')||'—'}</div><div class="kpi-sub">Jam dengan order terbanyak</div></div>
       <div class="kpi-card warn"><div class="kpi-header"><span class="kpi-label">Jam Sepi</span><div class="kpi-icon warn"><i class="fas fa-moon"></i></div></div><div class="kpi-value" style="font-size:1rem">${perJam.filter(j=>j.totalOrder===0).map(j=>j.label).slice(0,3).join(', ')||'—'}</div><div class="kpi-sub">Tidak ada order</div></div>`;
 
     destroyChart('rush-jam');
@@ -1229,7 +1232,7 @@ async function loadCabangOptions() {
   try {
     const d = await apiGet({ action:'getCabang' });
     if (!d.success||!d.cabang) return;
-    const opts = d.cabang.map(c=>`<option value="${c.idCabang}">${c.namaCabang}</option>`).join('');
+    const opts = d.cabang.map(c=>`<option value="${esc(c.idCabang)}">${esc(c.namaCabang)}</option>`).join('');
     ['filter-cabang','filter-cabang-orders','filter-cabang-trend'].forEach(id=>{
       const el=document.getElementById(id);
       if(el) el.innerHTML+= opts;
