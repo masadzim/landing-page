@@ -145,15 +145,17 @@
     #news-bar:hover .news-bar-track-layout { animation-play-state: paused; }
   
     @keyframes waFloat { 0%,100%{transform:translateY(0) rotate(-2deg)} 30%{transform:translateY(-6px) rotate(2deg)} 55%{transform:translateY(-2px) rotate(-1deg)} 75%{transform:translateY(-4px) rotate(1deg)} }
-    @keyframes mascotIdle { 0%,55%,100%{transform:translateY(0) rotate(0deg)} 8%{transform:translateY(-3px) rotate(-7deg)} 18%{transform:translateY(-3px) rotate(6deg)} 28%{transform:translateY(-3px) rotate(-7deg)} 38%{transform:translateY(-3px) rotate(6deg)} 48%{transform:translateY(0) rotate(0deg)} }
+    @keyframes mascotIdle { 0%,100%{transform:translateY(0) rotate(0deg)} 25%{transform:translateY(-3px) rotate(-1.5deg)} 60%{transform:translateY(-5px) rotate(1.5deg)} }
+    @keyframes mascotDadah { 0%,100%{transform:translateY(0) rotate(0deg)} 15%{transform:translateY(-3px) rotate(-8deg)} 35%{transform:translateY(-3px) rotate(7deg)} 55%{transform:translateY(-3px) rotate(-8deg)} 75%{transform:translateY(-3px) rotate(7deg)} }
+    #mas-aladin-btn.dadah{animation:mascotDadah .9s ease-in-out 1}
     #mas-aladin-btn{transform-origin:70% 90%}
     #mas-aladin-inner{display:flex;align-items:center;gap:0.5rem;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease}
     #mas-aladin-drag.mas-hidden #mas-aladin-inner{transform:translateX(130%);opacity:0;pointer-events:none}
     #mas-aladin-toggle{position:absolute;left:-14px;bottom:-6px;width:34px;height:34px;border-radius:50%;border:none;background:white;color:#9a3412;font-size:0.85rem;box-shadow:0 4px 14px rgba(0,0,0,0.25);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;transition:transform .45s cubic-bezier(.22,1,.36,1)}
-    #mas-aladin-drag.mas-hidden #mas-aladin-toggle{transform:translateX(72px) rotate(180deg)}
+    #mas-aladin-drag.mas-hidden #mas-aladin-toggle{transform:translateX(96px) rotate(180deg)}
     .wa-float-btn{animation:waFloat 3.2s ease-in-out infinite;transform-origin:50% 85%}
     .wa-float-btn:hover{animation-play-state:paused;transform:scale(1.08)}
-    #mas-aladin-btn{animation:mascotIdle 2.6s ease-in-out infinite}
+    #mas-aladin-btn{animation:mascotIdle 4s ease-in-out infinite}
     .cta-label{overflow:hidden;white-space:nowrap;max-width:180px;opacity:1;transition:max-width .6s cubic-bezier(.22,1,.36,1),opacity .45s ease,padding .6s ease}
     .cta-label.shrunk{max-width:0;opacity:0;padding-left:0;padding-right:0}
     #mobile-order-bar{display:none}
@@ -1831,18 +1833,20 @@ function renderBerita() {
     if (saved) requestAnimationFrame(function () { apply(saved.x || 0, saved.y || 0, false); });
   } catch (e) {}
   var toggle = document.getElementById('mas-aladin-toggle');
+  function dadah() { btn.classList.remove('dadah'); void btn.offsetWidth; btn.classList.add('dadah'); setTimeout(function () { btn.classList.remove('dadah'); }, 950); }
   try { if (localStorage.getItem('masAladinHidden') === '1') wrap.classList.add('mas-hidden'); } catch (e) {}
   if (toggle) {
     toggle.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     toggle.addEventListener('click', function (e) {
       e.stopPropagation();
-      var hidden = wrap.classList.toggle('mas-hidden');
+      var hidden = wrap.classList.toggle('mas-hidden'); dadah();
       toggle.setAttribute('aria-label', hidden ? 'Tampilkan Mas Aladin' : 'Sembunyikan Mas Aladin');
       try { localStorage.setItem('masAladinHidden', hidden ? '1' : '0'); } catch (err) {}
     });
   }
   wrap.addEventListener('pointerdown', function (e) {
     if (e.target.closest && e.target.closest('#mas-aladin-toggle')) return;
+    dadah();
     dragging = true; moved = false; startX = e.clientX; startY = e.clientY; origX = curX; origY = curY;
     wrap.style.cursor = 'grabbing'; wrap.setPointerCapture(e.pointerId);
   });
