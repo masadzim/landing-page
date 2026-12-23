@@ -145,10 +145,15 @@
     #news-bar:hover .news-bar-track-layout { animation-play-state: paused; }
   
     @keyframes waFloat { 0%,100%{transform:translateY(0) rotate(-2deg)} 30%{transform:translateY(-6px) rotate(2deg)} 55%{transform:translateY(-2px) rotate(-1deg)} 75%{transform:translateY(-4px) rotate(1deg)} }
-    @keyframes mascotIdle { 0%,100%{transform:translateY(0) rotate(0deg)} 25%{transform:translateY(-3px) rotate(-1.5deg)} 60%{transform:translateY(-5px) rotate(1.5deg)} }
+    @keyframes mascotIdle { 0%,55%,100%{transform:translateY(0) rotate(0deg)} 8%{transform:translateY(-3px) rotate(-7deg)} 18%{transform:translateY(-3px) rotate(6deg)} 28%{transform:translateY(-3px) rotate(-7deg)} 38%{transform:translateY(-3px) rotate(6deg)} 48%{transform:translateY(0) rotate(0deg)} }
+    #mas-aladin-btn{transform-origin:70% 90%}
+    #mas-aladin-inner{display:flex;align-items:center;gap:0.5rem;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease}
+    #mas-aladin-drag.mas-hidden #mas-aladin-inner{transform:translateX(130%);opacity:0;pointer-events:none}
+    #mas-aladin-toggle{position:absolute;left:-14px;bottom:-6px;width:34px;height:34px;border-radius:50%;border:none;background:white;color:#9a3412;font-size:0.85rem;box-shadow:0 4px 14px rgba(0,0,0,0.25);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+    #mas-aladin-drag.mas-hidden #mas-aladin-toggle{transform:rotate(180deg)}
     .wa-float-btn{animation:waFloat 3.2s ease-in-out infinite;transform-origin:50% 85%}
     .wa-float-btn:hover{animation-play-state:paused;transform:scale(1.08)}
-    #mas-aladin-btn{animation:mascotIdle 4s ease-in-out infinite}
+    #mas-aladin-btn{animation:mascotIdle 2.6s ease-in-out infinite}
     .cta-label{overflow:hidden;white-space:nowrap;max-width:180px;opacity:1;transition:max-width .6s cubic-bezier(.22,1,.36,1),opacity .45s ease,padding .6s ease}
     .cta-label.shrunk{max-width:0;opacity:0;padding-left:0;padding-right:0}
     #mobile-order-bar{display:none}
@@ -662,7 +667,7 @@
 
   <div id="cta-buttons" style="position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem;z-index:2147483001">
     <div id="cta-labels" style="display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem">
-      <div id="mas-aladin-drag" style="display:flex;align-items:center;gap:0.5rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none"><span class="cta-label" style="background:white;color:#111;font-size:0.8rem;font-weight:700;padding:0.4rem 0.875rem;border-radius:2rem;box-shadow:0 4px 12px rgba(0,0,0,0.15)">Tanya Mas Aladin</span><button id="mas-aladin-btn" class="ai-chat-button" aria-label="Tanya Mas Aladin, geser untuk memindah"><img src="./kebab-bot.png" alt="Kebab Bot" draggable="false"></button></div>
+      <div id="mas-aladin-drag" style="position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none"><div id="mas-aladin-inner"><span class="cta-label" style="background:white;color:#111;font-size:0.8rem;font-weight:700;padding:0.4rem 0.875rem;border-radius:2rem;box-shadow:0 4px 12px rgba(0,0,0,0.15)">Tanya Mas Aladin</span><button id="mas-aladin-btn" class="ai-chat-button" aria-label="Tanya Mas Aladin, geser untuk memindah"><img src="./kebab-bot.png" alt="Kebab Bot" draggable="false"></button></div><button id="mas-aladin-toggle" aria-label="Sembunyikan Mas Aladin"><i class="fas fa-chevron-right"></i></button></div>
       <!-- CTA WhatsApp melayang dinonaktifkan 2026-12-18: hapus display:none untuk menyalakan lagi -->
       <div id="floating-wa-cta" style="display:none;align-items:center;gap:0.5rem"><span class="cta-label" style="background:white;color:#111;font-size:0.8rem;font-weight:700;padding:0.4rem 0.875rem;border-radius:2rem;box-shadow:0 4px 12px rgba(0,0,0,0.15)">Chat WhatsApp</span><a class="wa-float-btn" href="https://wa.me/628563099912?text=Halo%20The%20Kebab%20Factory%2C%20saya%20ingin%20pesan%20kebab.%20Menu%20yang%20tersedia%20apa%20saja%3F" target="_blank" rel="noopener" aria-label="Chat WhatsApp The Kebab Factory" style="width:3.5rem;height:3.5rem;border-radius:50%;background:#16a34a;color:white;font-size:1.6rem;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(22,163,74,0.4);display:flex;align-items:center;justify-content:center;text-decoration:none"><i class="fab fa-whatsapp"></i></a></div>
     </div>
@@ -1825,7 +1830,19 @@ function renderBerita() {
     var saved = JSON.parse(localStorage.getItem('masAladinPos') || 'null');
     if (saved) requestAnimationFrame(function () { apply(saved.x || 0, saved.y || 0, false); });
   } catch (e) {}
+  var toggle = document.getElementById('mas-aladin-toggle');
+  try { if (localStorage.getItem('masAladinHidden') === '1') wrap.classList.add('mas-hidden'); } catch (e) {}
+  if (toggle) {
+    toggle.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var hidden = wrap.classList.toggle('mas-hidden');
+      toggle.setAttribute('aria-label', hidden ? 'Tampilkan Mas Aladin' : 'Sembunyikan Mas Aladin');
+      try { localStorage.setItem('masAladinHidden', hidden ? '1' : '0'); } catch (err) {}
+    });
+  }
   wrap.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('#mas-aladin-toggle')) return;
     dragging = true; moved = false; startX = e.clientX; startY = e.clientY; origX = curX; origY = curY;
     wrap.style.cursor = 'grabbing'; wrap.setPointerCapture(e.pointerId);
   });
