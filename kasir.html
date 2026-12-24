@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
-  <title>Kebab Factory POS</title>
+  <title>The Kebab Factory POS</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="manifest" href="./manifest.json">
@@ -479,7 +479,7 @@
         </div>
         <hr style="border:none;border-top:1px solid #F1F5F9;margin:18px 0;">
         <label style="font-weight:700;display:block;margin-bottom:8px;font-size:0.88rem;">Nama Toko</label>
-        <input type="text" id="strukNamaToko" placeholder="KEBAB FACTORY" style="width:100%;padding:11px 13px;border-radius:11px;border:1px solid #CBD5E1;margin-bottom:12px;font-size:0.92rem;font-family:inherit;">
+        <input type="text" id="strukNamaToko" placeholder="THE KEBAB FACTORY" style="width:100%;padding:11px 13px;border-radius:11px;border:1px solid #CBD5E1;margin-bottom:12px;font-size:0.92rem;font-family:inherit;">
         <label style="font-weight:700;display:block;margin-bottom:8px;font-size:0.88rem;">Tagline / Alamat Singkat</label>
         <input type="text" id="strukAlamat" placeholder="A Grilled Passion - Ponorogo" style="width:100%;padding:11px 13px;border-radius:11px;border:1px solid #CBD5E1;margin-bottom:12px;font-size:0.92rem;font-family:inherit;">
         <label style="font-weight:700;display:block;margin-bottom:8px;font-size:0.88rem;">No. WhatsApp Toko</label>
@@ -630,8 +630,15 @@ function fmtR(n){return 'Rp '+(parseInt(String(n).replace(/\D/g,''))||0).toLocal
 const formatRupiah = fmtR;
 
 function getStrukSettings(){
-  const def = {logo:'', namaToko:'KEBAB FACTORY', alamat:'A Grilled Passion - Ponorogo', wa:'0813-5768-3151', footer:'Terima kasih sudah memesan!\n#KebabFactoryPonorogo'};
-  try{ return {...def, ...JSON.parse(localStorage.getItem('kf_struk_settings')||'{}')}; }catch(e){ return def; }
+  const def = {logo:'', namaToko:'THE KEBAB FACTORY', alamat:'Jl. Raya Bajang (Timur Qoni\'), Bajang, Mlarak, Ponorogo 63472', website:'thekebabfactory.biz.id', wa:'0856-3099-912', footer:'Terima kasih sudah memesan!\n#KebabFactoryPonorogo'};
+  try{
+    const saved = JSON.parse(localStorage.getItem('kf_struk_settings')||'{}');
+    // Migrasi default lama ke identitas resmi
+    if (saved.namaToko === 'KEBAB FACTORY') saved.namaToko = def.namaToko;
+    if (saved.alamat === 'A Grilled Passion - Ponorogo') saved.alamat = def.alamat;
+    if (saved.wa === '0813-5768-3151') saved.wa = def.wa;
+    return {...def, ...saved};
+  }catch(e){ return def; }
 }
 
 function buildEscPos(tx, cName, cWA) {
@@ -651,7 +658,7 @@ function buildEscPos(tx, cName, cWA) {
   const _s = getStrukSettings();
   p.push(cmd(0x1B,0x40), cmd(0x1B,0x61,0x01), cmd(0x1B,0x45,0x01), cmd(0x1D,0x21,0x11));
   p.push(txt(_s.namaToko));
-  p.push(cmd(0x1D,0x21,0x00), txt(_s.alamat), txt('WA: '+_s.wa), cmd(0x1B,0x45,0x00));
+  p.push(cmd(0x1D,0x21,0x00), txt('Jl. Raya Bajang (Timur Qoni\')'), txt('Bajang, Mlarak, Ponorogo 63472'), txt(_s.website||'thekebabfactory.biz.id'), txt('WA: '+_s.wa), cmd(0x1B,0x45,0x00));
   p.push(dsp(), cmd(0x1B,0x61,0x00));
   p.push(txt('No  : '+(tx.orderId||'-')));
   p.push(txt('Tgl : '+(tx.date||'')+' '+(tx.time||'')));
@@ -763,10 +770,10 @@ function printViaPopup(tx, cName, cWA) {
     rows += `<div style="margin:6px 0;"><div style="font-weight:bold;">${String(it.name||'').substring(0,28)}</div>${(it.daging&&it.daging!=='Online'&&it.daging!=='-')?`<div style="font-size:10px;padding-left:6px;">&#8627; ${it.daging}</div>`:''} ${it.note?`<div style="font-size:10px;padding-left:6px;">&#8627; Ket: ${it.note}</div>`:''}<div style="text-align:right; font-size:11px; margin-top:2px;">${it.qty||1} x ${formatRupiah(it.price)} = ${formatRupiah(sub)}</div></div>`;
   });
 
-  const logoSvg = _s.logo ? `<img src="${_s.logo}" style="max-width:60px;max-height:60px;margin-bottom:4px;" onerror="this.style.display='none'">` : `<svg width="50" height="50" viewBox="0 0 100 100" fill="none" style="margin-bottom:4px;"><circle cx="50" cy="50" r="48" fill="white" stroke="black" stroke-width="4"/><path d="M35 45 L50 30 L65 45 L55 45 L50 40 L45 45 L35 45Z" fill="black"/><path d="M35 55 L50 70 L65 55 L55 55 L50 60 L45 55 L35 55Z" fill="black"/><rect x="42" y="42" width="16" height="16" rx="3" fill="black"/></svg>`;
+  const logoSvg = _s.logo ? `<img src="${_s.logo}" style="max-width:60px;max-height:60px;margin-bottom:4px;" onerror="this.style.display='none'">` : `<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:4px;"><img src="./mas-aladin.svg" alt="Mas Aladin" style="width:56px;height:58px;"><img src="./logo.svg" alt="Logo The Kebab Factory" style="width:48px;height:48px;"></div>`;
 
   // FIX: Tag script penutup di-escape menjadi <\/script> agar tidak merusak interpretasi browser
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page { margin: 0; } body { font-family: monospace; font-size: 12px; padding: 4mm 3mm; } .row { display: flex; justify-content: space-between; }</style></head><body><div style="text-align:center">${logoSvg}<div style="font-size:16px;font-weight:bold">${_s.namaToko}</div><div>${_s.alamat}</div><div>WA: ${_s.wa}</div></div><hr><div class="row"><span>No:</span><span>${tx.orderId}</span></div><div class="row"><span>Tgl:</span><span>${tx.date} ${tx.time}</span></div><div class="row"><span>Bayar:</span><span>${met}</span></div><hr>${rows}<hr><div class="row" style="font-weight:bold;font-size:14px;"><span>TOTAL</span><span>${formatRupiah(tx.total)}</span></div><hr><div style="text-align:center;font-size:10px;">${(_s.footer||'').replace(/\\n/g,'<br>')}</div><script>window.onload=function(){window.print();setTimeout(function(){window.close();},2000);};<\/script></body></html>`;
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page { margin: 0; } body { font-family: monospace; font-size: 12px; padding: 4mm 3mm; } .row { display: flex; justify-content: space-between; }</style></head><body><div style="text-align:center">${logoSvg}<div style="font-size:16px;font-weight:bold">${_s.namaToko}</div><div style="font-size:10px;">${_s.alamat}</div><div style="font-size:10px;">${_s.website||'thekebabfactory.biz.id'}</div><div>WA: ${_s.wa}</div></div><hr><div class="row"><span>No:</span><span>${tx.orderId}</span></div><div class="row"><span>Tgl:</span><span>${tx.date} ${tx.time}</span></div><div class="row"><span>Bayar:</span><span>${met}</span></div><hr>${rows}<hr><div class="row" style="font-weight:bold;font-size:14px;"><span>TOTAL</span><span>${formatRupiah(tx.total)}</span></div><hr><div style="text-align:center;font-size:10px;">${(_s.footer||'').replace(/\\n/g,'<br>')}</div><script>window.onload=function(){window.print();setTimeout(function(){window.close();},2000);};<\/script></body></html>`;
 
   const popup = window.open('', '_blank', 'width=400,height=600');
   if (!popup) { showToast('Izinkan popup di browser!'); return; }
