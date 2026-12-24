@@ -1,7 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="white" stroke="black" stroke-width="3"/>
-  <path d="M35 45 L50 30 L65 45 L55 45 L50 40 L45 45 L35 45Z" fill="black"/>
-  <path d="M35 55 L50 70 L65 55 L55 55 L50 60 L45 55 L35 55Z" fill="black"/>
-  <rect x="42" y="42" width="16" height="16" rx="3" fill="black"/>
-  <circle cx="50" cy="50" r="4" fill="white"/>
+  <circle cx="50" cy="50" r="47" fill="white" stroke="black" stroke-width="3"/>
+  <!-- isian di atas: selada dan tomat -->
+  <circle cx="38" cy="27" r="6" fill="white" stroke="black" stroke-width="3"/>
+  <circle cx="50" cy="22" r="7" fill="black"/>
+  <circle cx="62" cy="27" r="6" fill="white" stroke="black" stroke-width="3"/>
+  <!-- badan kebab: tortilla menggulung meruncing ke bawah -->
+  <path d="M30 32 Q50 42 70 32 L58 78 Q50 84 42 78 Z" fill="white" stroke="black" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- lipatan tortilla -->
+  <path d="M33 38 Q50 62 67 38" fill="none" stroke="black" stroke-width="3"/>
+  <path d="M38 52 Q50 70 62 52" fill="none" stroke="black" stroke-width="3"/>
+  <!-- garis panggang -->
+  <path d="M44 66 L52 74 M52 62 L58 68" stroke="black" stroke-width="3" stroke-linecap="round"/>
 </svg>
