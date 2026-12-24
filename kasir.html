@@ -634,8 +634,8 @@ function getStrukSettings(){
   try{
     const saved = JSON.parse(localStorage.getItem('kf_struk_settings')||'{}');
     // Migrasi default lama ke identitas resmi
-    if (saved.namaToko === 'KEBAB FACTORY') saved.namaToko = def.namaToko;
-    if (saved.alamat === 'A Grilled Passion - Ponorogo') saved.alamat = def.alamat;
+    if (saved.namaToko && saved.namaToko.toUpperCase().replace(/\s+/g,' ').trim() === 'KEBAB FACTORY') saved.namaToko = def.namaToko;
+    if (saved.alamat && saved.alamat.toLowerCase().includes('grilled passion')) saved.alamat = def.alamat;
     if (saved.wa === '0813-5768-3151') saved.wa = def.wa;
     return {...def, ...saved};
   }catch(e){ return def; }

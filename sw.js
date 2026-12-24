@@ -2,11 +2,13 @@
 // Service Worker — The Kebab Factory POS
 // Strategi: Network First untuk API, Cache First untuk asset statis
 // ════════════════════════════════════════════════════════════
-const CACHE_NAME = 'kf-pos-v2.2';
+const CACHE_NAME = 'kf-pos-v2.3';
 const ASSETS = [
   './kasir.html',
   './kds.html',
   './manifest.json',
+  './mas-aladin.svg',
+  './logo.svg',
   'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
 ];
@@ -38,6 +40,17 @@ self.addEventListener('fetch', (e) => {
           headers: { 'Content-Type': 'application/json' }
         })
       )
+    );
+    return;
+  }
+
+  // Network First untuk halaman HTML agar update langsung terambil
+  if (e.request.mode === 'navigate' || url.endsWith('.html')) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        if (res.ok) { const clone = res.clone(); caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone)); }
+        return res;
+      }).catch(() => caches.match(e.request))
     );
     return;
   }
