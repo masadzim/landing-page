@@ -1712,7 +1712,7 @@ function renderBerita() {
       try {
         const res = await fetch(APPS_SCRIPT_URL + '?action=getThemeSetting');
         const data = await res.json(); const setting = data.setting || {};
-        if (setting.noWAAdmin) STORE_WA = String(setting.noWAAdmin).replace(/\D/g,'');
+        if (setting.noWAToko) STORE_WA = String(setting.noWAToko).replace(/\D/g,''); // nomor pemesanan publik, BUKAN noWAAdmin (notifikasi)
         const num = v => { const n = parseFloat(String(v).replace(/[^0-9.]/g,'')); return isNaN(n) ? null : n; };
         if (num(setting.ongkirGratis) !== null) TARIF_ONGKIR.gratisKm = num(setting.ongkirGratis);
         if (num(setting.ongkirMenengah) !== null) TARIF_ONGKIR.menengah = num(setting.ongkirMenengah);
