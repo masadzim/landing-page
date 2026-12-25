@@ -287,7 +287,7 @@
             </div>
             <div class="items-list">${itemsHtml}</div>
             ${globalNote}
-            ${!isCompleted && nextStatus ? `<button class="action-status-btn" onclick="updateOrderStatus('${order.orderId}', '${nextStatus}')">${buttonLabel}</button>` : (isCompleted ? `<button class="action-status-btn completed-btn" disabled>✓ SELESAI</button>` : '')}
+            ${!isCompleted && nextStatus ? `<button class="action-status-btn" onclick="updateOrderStatus('${order.orderId}', '${nextStatus}')">${buttonLabel}</button><button class="action-status-btn" style="background:#7F1D1D;margin-top:8px;font-size:0.95rem;padding:10px;" onclick="if(confirm('Batalkan order ${order.orderId}?')) updateOrderStatus('${order.orderId}', 'Batal')">Batalkan Order</button>` : (isCompleted ? `<button class="action-status-btn completed-btn" disabled>✓ SELESAI</button>` : '')}
           </div>`;
       }
 
