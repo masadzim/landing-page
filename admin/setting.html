@@ -249,9 +249,14 @@
                 <input type="time" id="s-jamTutup"/>
               </div>
               <div class="field">
-                <label class="flabel">No. WA Admin</label>
+                <label class="flabel">No. WA Admin (notifikasi)</label>
                 <input type="text" id="s-noWAAdmin" placeholder="6281357683151"/>
-                <div class="field-hint">Untuk notifikasi order baru</div>
+                <div class="field-hint">Untuk notifikasi order baru ke pemilik. Bukan nomor pemesanan publik.</div>
+              </div>
+              <div class="field">
+                <label class="flabel">No. WA Toko (pemesanan)</label>
+                <input type="text" id="s-noWAToko" placeholder="628563099912"/>
+                <div class="field-hint">Nomor pemesanan publik di website (admin manusia). Kosong = 0856-3099-912.</div>
               </div>
               <div class="field">
                 <label class="flabel">Link Google Maps</label>
@@ -639,6 +644,7 @@ async function loadSettings() {
     setVal('s-jamBuka', toTimeFormat(currentSetting.jamBuka));
     setVal('s-jamTutup', toTimeFormat(currentSetting.jamTutup));
     setVal('s-noWAAdmin', currentSetting.noWAAdmin);
+    setVal('s-noWAToko', currentSetting.noWAToko);
     setVal('s-linkMaps', currentSetting.linkMaps);
     setVal('s-versiApp', currentSetting.versiApp);
 
@@ -710,7 +716,7 @@ async function saveSetting(panel) {
     data = {
       namaToko: val('s-namaToko'), alamatToko: val('s-alamatToko'),
       jamBuka: fromTimeFormat(val('s-jamBuka')), jamTutup: fromTimeFormat(val('s-jamTutup')),
-      noWAAdmin: val('s-noWAAdmin'), linkMaps: val('s-linkMaps'), versiApp: val('s-versiApp'),
+      noWAAdmin: val('s-noWAAdmin'), noWAToko: val('s-noWAToko'), linkMaps: val('s-linkMaps'), versiApp: val('s-versiApp'),
     };
   } else if(panel==='ongkir') {
     data = {
