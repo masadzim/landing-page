@@ -328,9 +328,10 @@
           <div class="card-body">
             <div class="field" style="margin-bottom:20px;">
               <label class="flabel">Mode Qrisly</label>
+              <div style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;border-radius:11px;padding:11px 13px;font-size:0.82rem;margin-bottom:10px;">⏳ <strong>Placeholder — Qrisly belum aktif.</strong> Pemberkasan/verifikasi akun belum selesai, jadi akses Qrisly sengaja dinonaktifkan dulu. Pembayaran QRIS memakai QRIS statis BCA. Aktifkan lagi setelah akun terverifikasi: isi token, mode production, lalu uji pembayaran kecil.</div>
               <div class="mode-toggle" id="qrisly-mode-toggle">
-                <button class="mode-btn" data-mode="sandbox" onclick="setQrislyMode('sandbox')">🧪 Sandbox</button>
-                <button class="mode-btn production" data-mode="production" onclick="setQrislyMode('production')">🚀 Production</button>
+                <button class="mode-btn" data-mode="sandbox" disabled title="Placeholder, belum aktif">🧪 Sandbox</button>
+                <button class="mode-btn production" data-mode="production" disabled title="Placeholder, belum aktif">🚀 Production</button>
               </div>
               <div class="field-hint" id="qrisly-mode-hint">Mode sandbox untuk testing, tidak ada transaksi nyata.</div>
             </div>
@@ -467,7 +468,7 @@
             <div class="apikey-row">
               <div class="apikey-info"><div class="apikey-name">QRISLY_TOKEN</div><div class="apikey-desc">Token Qrisly untuk generate QRIS dinamis</div></div>
               <span class="apikey-status" id="status-QRISLY_TOKEN">—</span>
-              <div class="apikey-input-wrap"><input type="password" id="key-QRISLY_TOKEN" placeholder="Token Qrisly"/><button class="btn btn-secondary btn-sm" onclick="toggleKeyVisibility('QRISLY_TOKEN')"><i class="far fa-eye"></i></button></div>
+              <div class="apikey-input-wrap"><input type="password" id="key-QRISLY_TOKEN" placeholder="Placeholder — pemberkasan belum selesai" disabled/><button class="btn btn-secondary btn-sm" onclick="toggleKeyVisibility('QRISLY_TOKEN')"><i class="far fa-eye"></i></button></div>
             </div>
 
             <div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:16px 0 4px;">🔐 Keamanan & Admin</div>
