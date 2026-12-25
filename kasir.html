@@ -1090,8 +1090,20 @@ function loadStrukSettings(){
   document.getElementById('strukNamaToko').value=s.namaToko; document.getElementById('strukAlamat').value=s.alamat;
   document.getElementById('strukWA').value=s.wa; document.getElementById('strukFooter').value=s.footer.replace(/\\n/g,'\n');
 }
+let strukLogoData = '';
+function handleLogoUpload(event){
+  const file = event.target.files && event.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { strukLogoData = reader.result; const p=document.getElementById('logoPreview'); p.src=strukLogoData; p.style.display='block'; };
+  reader.readAsDataURL(file);
+}
+function onLogoUrlInput(url){
+  strukLogoData = (url||'').trim();
+  const p=document.getElementById('logoPreview');
+  if(strukLogoData){ p.src=strukLogoData; p.style.display='block'; } else { p.style.display='none'; }
+}
 function saveStrukSettings(){
-  const data={logo:'', namaToko: document.getElementById('strukNamaToko').value, alamat: document.getElementById('strukAlamat').value, wa: document.getElementById('strukWA').value, footer: document.getElementById('strukFooter').value.replace(/\n/g,'\\n')};
+  const data={logo:strukLogoData || getStrukSettings().logo || '', namaToko: document.getElementById('strukNamaToko').value, alamat: document.getElementById('strukAlamat').value, wa: document.getElementById('strukWA').value, footer: document.getElementById('strukFooter').value.replace(/\n/g,'\\n')};
   localStorage.setItem('kf_struk_settings',JSON.stringify(data)); showToast('Pengaturan struk disimpan!');
 }
 

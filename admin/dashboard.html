@@ -936,10 +936,17 @@ function renderOrdersTable(orders) {
         <select class="status-select" data-id="${esc(o.orderId)}" onchange="updateStatus(this.dataset.id,this)">
           ${VALID_STATUS.map(s=>`<option value="${s}"${s===o.status?' selected':''}>${s}</option>`).join('')}
         </select>
+        <button class="btn btn-secondary btn-sm" style="color:#EF4444;margin-left:6px;" title="Hapus order uji/salah" onclick="deleteOrder('${esc(o.orderId)}')"><i class="fas fa-trash"></i></button>
       </td>
     </tr>`).join('');
 }
 
+async function deleteOrder(orderId) {
+  if (!confirm('Hapus permanen order #' + orderId + '? Gunakan hanya untuk order uji/salah. Tindakan ini tidak bisa dibatalkan.')) return;
+  const d = await apiPost('deleteOrder', { orderId });
+  if (d.success) { toast('Order #' + orderId + ' dihapus', 'success'); allOrdersData = allOrdersData.filter(o=>o.orderId!==orderId); renderOrders(); }
+  else toast(d.error || 'Gagal menghapus order', 'error');
+}
 async function updateStatus(orderId, select) {
   const newStatus = select.value;
   const oldStatus = allOrdersData.find(o=>o.orderId===orderId)?.status;

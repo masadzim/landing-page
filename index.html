@@ -820,6 +820,12 @@
 
     const RESTO_LAT = -7.919438, RESTO_LNG = 111.496355;
     let STORE_WA = '628563099912';
+    // Tarif ongkir: default sama seperti sebelumnya, dioverride Setting admin bila terisi
+    let TARIF_ONGKIR = { gratisKm: 2, menengah: 5000, jauh: 10000, perKm: 2000 };
+    function hitungOngkirDariJarak(dist) {
+      const t = TARIF_ONGKIR;
+      return dist < t.gratisKm ? 0 : dist <= 5 ? t.menengah : dist <= 7 ? t.jauh : t.jauh + Math.ceil(dist - 7) * t.perKm;
+    }
     let promoApplied = null;
 
     function toggleMobileMenu() {
@@ -1214,7 +1220,7 @@
           userLat = pos.coords.latitude;
           userLng = pos.coords.longitude;
           const dist = haversine(RESTO_LAT, RESTO_LNG, userLat, userLng);
-          ongkir = dist < 2 ? 0 : dist <= 5 ? 5000 : dist <= 7 ? 10000 : 10000 + Math.ceil(dist - 7) * 2000;
+          ongkir = hitungOngkirDariJarak(dist);
           const label = dist < 2 ? '< 2 km (Gratis)' : dist <= 5 ? '2–5 km (Rp 5.000)' : dist <= 7 ? '5–7 km (Rp 10.000)' : dist.toFixed(1) + ' km (Rp ' + rupiah(ongkir) + ')';
           document.getElementById('loc-btn-text').textContent = '✅ Lokasi Terdeteksi';
           document.getElementById('loc-result').textContent = 'Jarak: ' + dist.toFixed(1) + ' km';
@@ -1707,6 +1713,11 @@ function renderBerita() {
         const res = await fetch(APPS_SCRIPT_URL + '?action=getThemeSetting');
         const data = await res.json(); const setting = data.setting || {};
         if (setting.noWAAdmin) STORE_WA = String(setting.noWAAdmin).replace(/\D/g,'');
+        const num = v => { const n = parseFloat(String(v).replace(/[^0-9.]/g,'')); return isNaN(n) ? null : n; };
+        if (num(setting.ongkirGratis) !== null) TARIF_ONGKIR.gratisKm = num(setting.ongkirGratis);
+        if (num(setting.ongkirMenengah) !== null) TARIF_ONGKIR.menengah = num(setting.ongkirMenengah);
+        if (num(setting.ongkirJauh) !== null) TARIF_ONGKIR.jauh = num(setting.ongkirJauh);
+        if (num(setting.ongkirPerKm) !== null) TARIF_ONGKIR.perKm = num(setting.ongkirPerKm);
         const css = setting.customCSS || ''; if (!css.trim()) return;
         const styleTag = document.createElement('style'); styleTag.id = 'custom-theme-css'; styleTag.textContent = css; document.head.appendChild(styleTag);
       } catch (e) { console.error('Gagal memuat tema custom:', e); }
@@ -1769,7 +1780,7 @@ function renderBerita() {
 
     async function tampilkanKoordinat(lat, lng) {
       const dist = haversine(RESTO_LAT, RESTO_LNG, lat, lng);
-      const ongkir2 = dist < 2 ? 0 : dist <= 5 ? 5000 : dist <= 7 ? 10000 : 10000 + Math.ceil(dist - 7) * 2000;
+      const ongkir2 = hitungOngkirDariJarak(dist);
       const ongkirLabel = ongkir2 === 0 ? 'Gratis' : 'Rp ' + rupiah(ongkir2);
       const box = document.getElementById('koordinat-dipilih');
       box.innerHTML = `<div style="font-weight:700;color:#111;margin-bottom:0.35rem"><span id="geo-nama" style="font-size:0.8rem;color:#374151">⏳ Mencari nama jalan...</span></div><div style="display:flex;justify-content:center;gap:1rem;font-size:0.78rem"><span style="font-weight:700;color:#111">📏 ${dist.toFixed(1)} km</span><span style="color:#ea580c;font-weight:700">🛵 ${ongkirLabel}</span></div>`;
@@ -1796,7 +1807,7 @@ function renderBerita() {
       if (!pickedLat || !pickedLng) { showToast('⚠️ Tap peta dulu untuk pilih lokasi!'); return; }
       userLat = pickedLat; userLng = pickedLng;
       const dist = haversine(RESTO_LAT, RESTO_LNG, userLat, userLng);
-      ongkir = dist < 2 ? 0 : dist <= 5 ? 5000 : dist <= 7 ? 10000 : 10000 + Math.ceil(dist - 7) * 2000;
+      ongkir = hitungOngkirDariJarak(dist);
       const label = dist < 2 ? '< 2 km (Gratis)' : dist <= 5 ? '2–5 km (Rp 5.000)' : dist <= 7 ? '5–7 km (Rp 10.000)' : dist.toFixed(1) + ' km (Rp ' + rupiah(ongkir) + ')';
       document.getElementById('loc-btn-text').textContent = '✅ Lokasi Dipilih di Peta';
       document.getElementById('loc-result').textContent = 'Jarak: ' + dist.toFixed(1) + ' km';
