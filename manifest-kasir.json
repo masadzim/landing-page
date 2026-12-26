@@ -6,7 +6,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FFF3E0",
+  "background_color": "#FEC598",
   "theme_color": "#FF6B00",
   "icons": [
     { "src": "/kasir-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
