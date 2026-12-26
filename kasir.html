@@ -356,15 +356,7 @@ window.addEventListener('load',function(){setTimeout(function(){var w=document.g
   <aside class="sidebar" id="sidebar">
     <div class="logo-area">
       <div class="logo">
-        <div class="logo-image">
-          <svg viewBox="0 0 100 100" fill="none">
-            <circle cx="50" cy="50" r="48" fill="white" stroke="#FF6B00" stroke-width="3"/>
-            <path d="M35 45 L50 30 L65 45 L55 45 L50 40 L45 45 L35 45Z" fill="#FF6B00"/>
-            <path d="M35 55 L50 70 L65 55 L55 55 L50 60 L45 55 L35 55Z" fill="#FF6B00"/>
-            <rect x="42" y="42" width="16" height="16" rx="3" fill="#FF8833"/>
-            <circle cx="50" cy="50" r="4" fill="white"/>
-          </svg>
-        </div>
+        <div class="logo-image" style="background:#FFF3E0;overflow:hidden"><img src="./kebab-bot.png" alt="Mas Aladin" style="width:100%;height:100%;object-fit:cover"></div>
         <div class="logo-text">The Kebab <span>Factory</span><small>A Grilled Passion</small></div>
       </div>
       <div class="store-badge"><i class="fas fa-store"></i> Ponorogo</div>
@@ -1115,9 +1107,24 @@ function saveStrukSettings(){
 }
 
 if(session){
-  document.getElementById('userAvatar').textContent=(session.nama||'K')[0].toUpperCase();
-  document.getElementById('userNama').textContent=session.nama||'Kasir';
-  document.getElementById('userCabang').textContent='Cabang: '+(session.idCabang||'Utama');
+  const tampilUser=(nama,username,role,cabang)=>{
+    document.getElementById('userAvatar').textContent=(nama||username||'K')[0].toUpperCase();
+    document.getElementById('userNama').textContent=nama||username||'Kasir';
+    document.getElementById('userCabang').textContent=[username?('@'+username):'',role||'',cabang?('Cabang: '+cabang):''].filter(Boolean).join(' · ');
+  };
+  tampilUser(session.nama,session.username,session.role,session.idCabang);
+  // Ambil identitas terbaru dari database (verifySession) + nama cabang (getCabang)
+  fetch(API_URL+'?action=verifySession&sessionToken='+encodeURIComponent(session.sessionToken))
+    .then(r=>r.json()).then(d=>{
+      if(!d.success||!d.user)return;
+      const u=d.user;
+      fetch(API_URL+'?action=getCabang').then(r=>r.json()).then(c=>{
+        let namaCabang=u.idCabang||session.idCabang||'';
+        const found=(c.cabang||[]).find(x=>String(x.idCabang)===String(namaCabang));
+        if(found)namaCabang=found.namaCabang;
+        tampilUser(u.nama,u.username,u.role,namaCabang);
+      }).catch(()=>tampilUser(u.nama,u.username,u.role,u.idCabang||session.idCabang));
+    }).catch(()=>{});
 }
 
 loadMenu(); updateCartUI(); refreshDashboardData();
