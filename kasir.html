@@ -6,9 +6,9 @@
   <title>The Kebab Factory POS</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="./manifest-kasir.json">
   <meta name="theme-color" content="#FF6B00">
-  <link rel="apple-touch-icon" href="https://thekebabfactory.github.io/Icon-512.png">
+  <link rel="apple-touch-icon" href="./kasir-icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="KF Kasir">
@@ -342,6 +342,15 @@
   </style>
 </head>
 <body>
+<div id="kasirWelcome" style="position:fixed;inset:0;z-index:99999;background:#FFF3E0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s">
+  <img src="./kasir-welcome.jpg" alt="Mas Aladin di mesin kasir" style="max-width:100%;max-height:82vh;object-fit:contain">
+  <div style="font-family:sans-serif;font-weight:700;color:#7C2D12;font-size:1.2rem;margin-top:.5rem">KF Kasir</div>
+  <div style="font-family:sans-serif;color:#9A3412;font-size:.9rem">The Kebab Factory</div>
+</div>
+<script>
+window.addEventListener('load',function(){setTimeout(function(){var w=document.getElementById('kasirWelcome');if(w){w.style.opacity='0';setTimeout(function(){w.remove()},650)}},1400)});
+</script>
+
 
 <div id="thermalPrintContainer" style="display: none;"></div>
 
