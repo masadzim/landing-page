@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Bahan &amp; Resep — The Kebab Factory</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <style>
     :root{
@@ -153,6 +153,28 @@
       .modal-body{padding:18px;}
       .toast{min-width:0;}
     }
+
+    /* Audit UI 2026-12-28 */
+    .search-input{padding-left:42px!important}
+    .search-wrap i{left:14px;pointer-events:none}
+    .badge-warn{background:var(--warn-s);color:#92400E;border:1px solid #FDE68A}
+    .badge-neg{background:var(--err-s);color:var(--err);border:1px solid #FECACA}
+    .belum{color:#92400E;font-weight:700;font-size:.78rem}
+    #tab-hpp td:first-child,#tab-hpp th:first-child{min-width:200px;max-width:280px}
+    #tab-hpp td{vertical-align:top;padding:10px 12px}
+    #tab-bahan td:first-child{min-width:150px}
+    #tab-bahan th:nth-child(6),#tab-bahan td:nth-child(6){position:sticky;right:150px;background:var(--surface);z-index:1}
+    #tab-bahan th:nth-child(8),#tab-bahan td:nth-child(8){position:sticky;right:0;background:var(--surface);z-index:2;min-width:150px}
+    #resep-list{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:1100px){#resep-list{grid-template-columns:1fr 1fr}}
+    .resep-item{margin-bottom:0}
+    .modal{max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+    .modal-body{overflow-y:auto}
+    .modal-footer{position:sticky;bottom:0;background:var(--surface);z-index:2}
+    .modal-overlay{align-items:center;padding:16px}
+    .sidebar .nav-item{padding:8px 12px}
+    .skeleton{height:18px;border-radius:6px;background:linear-gradient(90deg,var(--bg),var(--surface-hover),var(--bg));margin:8px 0;animation:sk 1.2s infinite}
+    @keyframes sk{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}
   </style>
 </head>
 <body>
@@ -209,7 +231,7 @@
     </div>
     <div class="topbar-right">
       <button class="btn btn-secondary" onclick="muatSemua()"><i class="fas fa-rotate-right"></i> Refresh</button>
-      <button class="btn btn-primary" onclick="openBahanModal()"><i class="fas fa-plus"></i> Tambah Bahan</button>
+      <button class="btn btn-primary" id="btn-tambah-bahan" onclick="openBahanModal()"><i class="fas fa-plus"></i> Tambah Bahan</button>
     </div>
   </div>
 
@@ -243,12 +265,12 @@
           <table>
             <thead>
               <tr>
-                <th>Bahan</th><th>Satuan Beli → Pakai</th><th>Konversi</th>
-                <th>Harga Beli</th><th>Harga / Satuan Pakai</th><th>Stok</th><th>Status</th><th>Aksi</th>
+                <th>Bahan</th><th>Satuan Beli → Pakai</th><th title="Jumlah satuan pakai dalam 1 satuan beli, cth 1 kg = 1000 gram">Konversi ⓘ</th>
+                <th>Harga Beli</th><th title="Harga beli dibagi konversi">Harga / Satuan Pakai</th><th>Stok</th><th>Status</th><th>Aksi</th>
               </tr>
             </thead>
             <tbody id="bahan-tbody">
-              <tr><td colspan="8" class="empty"><i class="fas fa-spinner fa-spin"></i><p>Memuat bahan...</p></td></tr>
+              <tr><td colspan="8"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></td></tr>
             </tbody>
           </table>
         </div>
@@ -268,9 +290,9 @@
         <div class="card-body">
           <div class="field">
             <label class="flabel">Nama Menu <span class="req">*</span></label>
-            <input type="text" id="r-nama-menu" placeholder="cth: Kebab Original" list="menu-list"/>
+            <select class="finput" id="r-nama-menu-select" onchange="pilihMenuResep(this)"><option value="">— pilih menu produk —</option></select><input type="text" id="r-nama-menu" placeholder="Nama menu persis nama produk" list="menu-list" style="margin-top:8px"/>
             <datalist id="menu-list"></datalist>
-            <div class="field-hint">Pilih menu yang sudah ada atau ketik nama menu baru persis seperti nama produknya.</div>
+            <div class="field-hint">Pilih dari dropdown produk agar tidak typo. Opsi “+ Menu baru” membuka isian nama manual.</div>
           </div>
           <div id="komponen-list"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
@@ -313,7 +335,7 @@
               </tr>
             </thead>
             <tbody id="hpp-tbody">
-              <tr><td colspan="6" class="empty"><i class="fas fa-spinner fa-spin"></i><p>Memuat HPP...</p></td></tr>
+              <tr><td colspan="6"><div class="skeleton"></div><div class="skeleton"></div></td></tr>
             </tbody>
           </table>
         </div>
@@ -359,7 +381,7 @@
         <div class="field">
           <label class="flabel">Stok Saat Ini (satuan pakai)</label>
           <input type="number" id="b-stok" placeholder="cth: 5000" min="0" step="any"/>
-          <div class="field-hint">Dalam satuan pakai, bukan satuan beli. Untuk kulakan, lebih cepat pakai tombol “Tambah Stok Kulakan”.</div>
+          <div class="field-hint">Dalam satuan pakai, bukan satuan beli. Untuk kulakan, lebih cepat pakai tombol “Kulakan”.</div>
         </div>
         <div class="field">
           <label class="flabel">Stok Minimum (satuan pakai)</label>
@@ -527,6 +549,7 @@ function switchTab(name, btn){
   document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
   if(btn) btn.classList.add('active');
   document.getElementById('tab-'+name).classList.add('active');
+  var tb=document.getElementById('btn-tambah-bahan'); if(tb) tb.style.display=(name==='bahan')?'':'none';
   if(name==='hpp') loadHPP();
   if(name==='resep') loadResep();
 }
@@ -589,6 +612,7 @@ function segarkanDaftarMenu(){
   const nama = new Set();
   resepList.forEach(r=>{ if(r.namaMenu) nama.add(String(r.namaMenu)); });
   hppList.forEach(m=>{ if(m.namaMenu) nama.add(String(m.namaMenu)); });
+  var sel=document.getElementById('r-nama-menu-select'); if(sel){var cur=sel.value; sel.innerHTML='<option value="">— pilih menu produk —</option>'+[...nama].sort().map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'<option value="__baru__">+ Menu baru (ketik manual)</option>'; sel.value=cur;}
   document.getElementById('menu-list').innerHTML =
     [...nama].sort().map(n=>'<option value="'+esc(n)+'"></option>').join('');
 }
@@ -610,23 +634,25 @@ function renderBahan(){
   document.getElementById('bahan-tbody').innerHTML = rows.map(b=>{
     const stok = Number(b.stok)||0;
     const stokMin = Number(b.stokMinimum)||0;
-    const rendah = stok <= stokMin;
+    const rendah = stokMin>0 && stok>0 && stok <= stokMin;
+    const negatif = stok<0, habis = stok===0;
+    const hargaKosong = !(Number(b.hargaBeli)>0);
     const aktif = isAktif(b.aktif);
     return '<tr>'+
       '<td><div style="font-weight:700">'+esc(b.nama||'—')+'</div>'+
         (b.idBahan?'<div class="muted">'+esc(b.idBahan)+'</div>':'')+'</td>'+
       '<td class="num">'+esc(b.satuanBeli||'—')+' → '+esc(b.satuanPakai||'—')+'</td>'+
       '<td class="num">1 '+esc(b.satuanBeli||'')+' = '+fNum(b.konversi)+' '+esc(b.satuanPakai||'')+'</td>'+
-      '<td class="num">'+fRp(b.hargaBeli)+'<div class="muted">/ '+esc(b.satuanBeli||'')+'</div></td>'+
-      '<td class="num">'+fRp(hargaPerPakai(b))+'<div class="muted">/ '+esc(b.satuanPakai||'')+'</div></td>'+
+      '<td class="num">'+(hargaKosong?'<span class="belum">Belum diisi</span>':fRp(b.hargaBeli)+'<div class="muted">/ '+esc(b.satuanBeli||'')+'</div>')+'</td>'+
+      '<td class="num">'+(hargaKosong?'<span class="belum">Belum diisi</span>':fRp(hargaPerPakai(b))+'<div class="muted">/ '+esc(b.satuanPakai||'')+'</div>')+'</td>'+
       '<td class="num '+(rendah?'stok-rendah':'')+'">'+fNum(stok)+' '+esc(b.satuanPakai||'')+
-        '<div class="muted">min. '+fNum(stokMin)+'</div>'+
-        (rendah?'<span class="badge badge-low"><i class="fas fa-triangle-exclamation"></i> Stok rendah</span>':'')+'</td>'+
-      '<td><span class="badge '+(aktif?'badge-active':'badge-hidden')+'">'+(aktif?'Aktif':'Nonaktif')+'</span></td>'+
+        '<div class="muted">'+(stokMin>0?'min. '+fNum(stokMin):'min. belum diisi')+'</div>'+
+        (negatif?'<span class="badge badge-neg" title="Stok negatif: stok awal belum diisi atau perlu opname/koreksi">⚠ Negatif — perlu opname</span>':habis?'<span class="badge badge-warn">Habis / belum diisi</span>':rendah?'<span class="badge badge-low">Stok rendah</span>':'')+'</td>'+
+      '<td><span class="badge '+(aktif?'badge-active':'badge-hidden')+'">'+(aktif?'Aktif':'Nonaktif')+'</span>'+(negatif?'<div><span class="badge badge-neg">Stok negatif</span></div>':habis?'<div><span class="badge badge-warn">Stok habis</span></div>':rendah?'<div><span class="badge badge-low">Stok rendah</span></div>':'')+'</td>'+
       '<td><div class="aksi">'+
-        '<button class="btn btn-ok btn-sm" data-id="'+esc(b.idBahan)+'" onclick="openKulakan(this.dataset.id)" title="Tambah stok kulakan"><i class="fas fa-cart-plus"></i> Kulakan</button>'+
-        '<button class="btn btn-secondary btn-sm btn-icon" data-id="'+esc(b.idBahan)+'" onclick="openBahanModal(this.dataset.id)" title="Edit"><i class="fas fa-pen"></i></button>'+
-        '<button class="btn btn-danger btn-sm btn-icon" data-id="'+esc(b.idBahan)+'" onclick="hapusBahan(this.dataset.id)" title="Hapus (nonaktifkan)"><i class="fas fa-trash"></i></button>'+
+        '<button class="btn btn-ok btn-sm" data-id="'+esc(b.idBahan)+'" onclick="openKulakan(this.dataset.id)" title="Kulakan: tambah stok" aria-label="Kulakan"><i class="fas fa-cart-plus"></i> Kulakan</button>'+
+        '<button class="btn btn-secondary btn-sm btn-icon" data-id="'+esc(b.idBahan)+'" onclick="openBahanModal(this.dataset.id)" title="Edit bahan" aria-label="Edit bahan"><i class="fas fa-pen"></i></button>'+
+        '<button class="btn btn-danger btn-sm btn-icon" data-id="'+esc(b.idBahan)+'" onclick="hapusBahan(this.dataset.id)" title="Hapus bahan (nonaktifkan)" aria-label="Hapus bahan"><i class="fas fa-trash"></i></button>'+
       '</div></td>'+
     '</tr>';
   }).join('');
@@ -672,6 +698,8 @@ async function saveBahan(){
   if(!data.nama) return tampilError(new Error('Nama bahan wajib diisi.'));
   if(!data.satuanBeli || !data.satuanPakai) return tampilError(new Error('Satuan beli dan satuan pakai wajib diisi.'));
   if(!(data.konversi>0)) return tampilError(new Error('Konversi harus lebih dari 0 (cth: 1 kg = 1000 gram, 1 pack kulit = 20 lembar).'));
+  if(!(data.hargaBeli>0) && !confirm('Harga beli masih 0 / belum diisi. HPP belum dapat dihitung. Tetap simpan?')) return;
+  if(!(data.stokMinimum>0) && !confirm('Stok minimum masih 0, peringatan stok rendah tidak akan bermakna. Tetap simpan?')) return;
   if(data.hargaBeli<0 || data.stok<0 || data.stokMinimum<0) return tampilError(new Error('Harga beli, stok, dan stok minimum tidak boleh negatif.'));
   const btn = document.getElementById('btn-save-bahan');
   btn.disabled = true;
@@ -775,10 +803,10 @@ function tambahBarisKomponen(idBahan, takaran){
   row.innerHTML =
     '<div class="field"><label class="flabel">Bahan</label>'+
       '<select class="finput komponen-bahan" onchange="hitungEstimasiResep()">'+opsiBahan(idBahan||'')+'</select></div>'+
-    '<div class="field"><label class="flabel">Takaran <span class="komponen-satuan muted"></span></label>'+
+    '<div class="field"><label class="flabel">Takaran · Satuan: <span class="komponen-satuan muted">—</span></label>'+
       '<input type="number" class="komponen-takaran" placeholder="cth: 60" min="0" step="any" value="'+esc(takaran ?? '')+'" oninput="hitungEstimasiResep()"/></div>'+
     '<div class="komponen-biaya">—</div>'+
-    '<button class="btn btn-danger btn-sm btn-icon" title="Hapus baris" onclick="hapusBarisKomponen(this)"><i class="fas fa-trash"></i></button>';
+    '<button class="btn btn-danger btn-sm btn-icon" title="Hapus baris komponen" aria-label="Hapus baris komponen" onclick="hapusBarisKomponen(this)"><i class="fas fa-trash"></i></button>';
   wrap.appendChild(row);
   hitungEstimasiResep();
 }
@@ -802,7 +830,7 @@ function hitungEstimasiResep(){
     const b = cariBahan(idBahan);
     const satuanEl = row.querySelector('.komponen-satuan');
     const biayaEl = row.querySelector('.komponen-biaya');
-    if(satuanEl) satuanEl.textContent = b ? '('+(b.satuanPakai||'')+')' : '';
+    if(satuanEl) satuanEl.textContent = b ? (b.satuanPakai||'—') : '—';
     if(b && takaran>0){
       const biaya = takaran * hargaPerPakai(b);
       total += biaya;
@@ -813,9 +841,10 @@ function hitungEstimasiResep(){
     }
   });
   const el = document.getElementById('resep-estimasi');
-  if(el) el.textContent = 'Estimasi biaya komponen per pcs: '+fRp(total)+
-    (adaHargaKosong ? ' — sebagian bahan belum ada harga beli, estimasi belum nyata.' : '');
+  if(el) el.textContent = total>0 ? 'Estimasi biaya komponen per pcs: '+fRp(total)+
+    (adaHargaKosong ? ' — sebagian bahan belum ada harga beli, estimasi belum nyata.' : '') : 'Estimasi biaya komponen per pcs: — belum dapat dihitung (harga bahan belum diisi).';
 }
+function pilihMenuResep(sel){ var inp=document.getElementById('r-nama-menu'); if(sel.value==='__baru__'){inp.value='';inp.focus();} else inp.value=sel.value; }
 function resetFormResep(){
   document.getElementById('r-nama-menu').value = '';
   document.getElementById('komponen-list').innerHTML = '';
@@ -861,15 +890,16 @@ function renderResep(){
   el.innerHTML = resepList.map(r=>{
     const komponen = Array.isArray(r.komponen) ? r.komponen : [];
     const totalBiaya = komponen.reduce((s,k)=>s+(Number(k.biaya)||0),0);
+    const biayaKosong = !komponen.length || komponen.some(k=>!(Number(k.biaya)>0));
     const baris = komponen.length ? komponen.map(k=>
       '• '+esc(k.namaBahan||k.idBahan||'—')+': '+fNum(k.takaran)+' '+esc(k.satuanPakai||'')+
-      ' <span class="muted">('+fRp(k.biaya)+')</span>'
+      ' <span class="muted">('+(Number(k.biaya)>0?fRp(k.biaya):'harga belum diisi')+')</span>'
     ).join('<br/>') : '<span class="muted">Belum ada komponen.</span>';
     return '<div class="resep-item">'+
       '<div class="resep-head">'+
         '<div class="resep-nama">'+esc(r.namaMenu||'—')+'</div>'+
         '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'+
-          '<span class="badge badge-active">Biaya '+fRp(totalBiaya)+' / pcs</span>'+
+          (biayaKosong?'<span class="badge badge-warn">Biaya belum dapat dihitung</span>':'<span class="badge badge-active">Biaya '+fRp(totalBiaya)+' / pcs</span>')+
           '<button class="btn btn-secondary btn-sm" data-menu="'+esc(r.namaMenu)+'" onclick="editResep(this.dataset.menu)"><i class="fas fa-pen"></i> Edit</button>'+
         '</div>'+
       '</div>'+
@@ -888,6 +918,7 @@ function renderHPP(){
   }
   document.getElementById('hpp-tbody').innerHTML = hppList.map(m=>{
     const profit = Number(m.profit)||0;
+    const lengkap = Number(m.hpp)>0 && Number(m.hargaJual)>0 && Array.isArray(m.komponen) && m.komponen.length>0;
     const komponen = Array.isArray(m.komponen) ? m.komponen : [];
     const ringkas = komponen.length ? komponen.map(k=>
       esc(k.namaBahan||k.idBahan||'—')+' '+fNum(k.takaran)+' '+esc(k.satuanPakai||'')
@@ -895,12 +926,12 @@ function renderHPP(){
     const cukup = (m.cukupUntukPcs===null||m.cukupUntukPcs===undefined||m.cukupUntukPcs==='')
       ? '—' : fNum(Math.floor(Number(m.cukupUntukPcs)||0))+' pcs';
     return '<tr>'+
-      '<td><div style="font-weight:700">'+esc(m.namaMenu||'—')+'</div><div class="muted" style="overflow-wrap:anywhere">'+ringkas+'</div></td>'+
-      '<td class="num">'+fRp(m.hargaJual)+'</td>'+
-      '<td class="num" style="font-weight:700">'+fRp(m.hpp)+'</td>'+
-      '<td class="num" style="font-weight:800;color:'+(profit<0?'var(--err)':'var(--ok)')+'">'+fRp(profit)+'</td>'+
-      '<td class="num">'+fPct(m.marginPersen)+'</td>'+
-      '<td class="num">'+cukup+'</td>'+
+      '<td><div style="font-weight:700">'+esc(m.namaMenu||'—')+'</div>'+(lengkap?'':'<span class="badge badge-warn">Data belum lengkap</span>')+'<div class="muted">'+ringkas+'</div></td>'+
+      '<td class="num">'+(Number(m.hargaJual)>0?fRp(m.hargaJual):'—')+'</td>'+
+      '<td class="num" style="font-weight:700">'+(lengkap?fRp(m.hpp):'— belum dapat dihitung')+'</td>'+
+      '<td class="num" style="font-weight:800;color:'+(lengkap?(profit<0?'var(--err)':'var(--ok)'):'var(--muted)')+'">'+(lengkap?fRp(profit):'—')+'</td>'+
+      '<td class="num">'+(lengkap?fPct(m.marginPersen):'—')+'</td>'+
+      '<td class="num">'+(lengkap?cukup:'—')+'</td>'+
     '</tr>';
   }).join('');
 }
@@ -912,7 +943,7 @@ document.addEventListener('keydown', e=>{
 });
 document.getElementById('modal-bahan').addEventListener('click',e=>{if(e.target===document.getElementById('modal-bahan'))closeModal('modal-bahan');});
 document.getElementById('modal-kulakan').addEventListener('click',e=>{if(e.target===document.getElementById('modal-kulakan'))closeModal('modal-kulakan');});
-document.addEventListener('DOMContentLoaded', ()=>{
+document.addEventListener('DOMContentLoaded', ()=>{ var aktif=document.querySelector('.sidebar .nav-item.active'); if(aktif) aktif.scrollIntoView({block:'center'});
   checkAuth();
   checkMobile();
   tambahBarisKomponen();
@@ -922,7 +953,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <style>
 /* Sidebar admin: scroll tuntas, footer tetap terlihat */
 .sidebar{height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.sidebar-footer{position:sticky;bottom:0;background:var(--surface,#fff);z-index:2}
+.sidebar-footer{flex-shrink:0;background:var(--surface,#fff);z-index:2}
 .sidebar-logo{object-fit:cover!important;padding:0!important;background:#FFF3E0!important}
 </style>
 <script>
