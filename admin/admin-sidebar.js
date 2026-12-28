@@ -34,14 +34,24 @@
   try { sesiLokal = JSON.parse(localStorage.getItem('kf_session') || 'null'); } catch (e) {}
   var identitasCache = null;
   try { identitasCache = JSON.parse(localStorage.getItem('kf_sidebar_identity') || 'null'); } catch (e) {}
-  var cacheCocok = identitasCache && (!sesiLokal || !sesiLokal.username || !identitasCache.username ||
-    String(identitasCache.username).toLowerCase() === String(sesiLokal.username).toLowerCase());
+  /* Cache identitas final (dari verifySession) diikat ke pemilik sesi
+     (userId/username) agar tidak menampilkan identitas user lain.
+     Cache lama tanpa owner diterima hanya bila username-nya cocok sesi. */
+  var kunciSesi = sesiLokal && String(sesiLokal.userId || sesiLokal.username || '').toLowerCase();
+  var cacheCocok = !!(identitasCache && kunciSesi && (
+    (identitasCache.owner && String(identitasCache.owner).toLowerCase() === kunciSesi) ||
+    (!identitasCache.owner && identitasCache.username &&
+     String(identitasCache.username).toLowerCase() === kunciSesi)));
   var usernameAwal = sesiLokal && (sesiLokal.username || sesiLokal.userId);
-  var namaAwal = (sesiLokal && (sesiLokal.nama || usernameAwal)) || (cacheCocok && identitasCache.nama) || 'Administrator';
-  var roleAwal = sesiLokal ?
+  /* Cache final didahulukan: kf_session tidak menyimpan nama lengkap,
+     jadi render dari sesi ('admin') lalu diganti backend ('Administrator')
+     adalah kedip yang diperbaiki di sini. Tanpa cache (kunjungan pertama)
+     tampilkan sesi apa adanya; setelah verifySession sukses cache terisi. */
+  var namaAwal = (cacheCocok && identitasCache.nama) ||
+    (sesiLokal && (sesiLokal.nama || usernameAwal)) || 'Administrator';
+  var roleAwal = (cacheCocok && identitasCache.roleText) || (sesiLokal ?
     [usernameAwal ? ('@' + usernameAwal) : '', sesiLokal.role ? String(sesiLokal.role).toUpperCase() : '',
-     sesiLokal.idCabang ? ('Cabang: ' + sesiLokal.idCabang) : ''].filter(Boolean).join(' \u00b7 ') :
-    ((cacheCocok && identitasCache.roleText) || 'Admin');
+     sesiLokal.idCabang ? ('Cabang: ' + sesiLokal.idCabang) : ''].filter(Boolean).join(' \u00b7 ') : 'Admin');
   var escHtml = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var html = '<aside class="sidebar" id="sidebar">' +
     '<div class="sidebar-header">' +
@@ -113,7 +123,7 @@
   try {
     var s = JSON.parse(localStorage.getItem('kf_session') || 'null');
     if (!s) return;
-    var tampil = function (nama, username, role, cabang) {
+    var tampil = function (nama, username, role, cabang, finalDariBackend) {
       var n = document.getElementById('user-name'),
           r = document.getElementById('user-role'),
           a = document.getElementById('user-avatar');
@@ -122,14 +132,20 @@
       if (r) r.textContent = [username ? ('@' + username) : '', role ? String(role).toUpperCase() : '',
         cabang ? ('Cabang: ' + cabang) : ''].filter(Boolean).join(' · ') || 'Admin';
       if (a) a.textContent = (nama || username || 'A')[0].toUpperCase();
-      try {
-        localStorage.setItem('kf_sidebar_identity', JSON.stringify({
-          nama: nama || username || 'Administrator', username: username || '',
-          roleText: r ? r.textContent : ''
-        }));
-      } catch (e) {}
+      /* Hanya identitas final dari backend yang di-cache; render awal dari
+         sesi tidak boleh menimpa cache final dengan nama yang lebih miskin. */
+      if (finalDariBackend) {
+        try {
+          localStorage.setItem('kf_sidebar_identity', JSON.stringify({
+            owner: String(s.userId || s.username || username || '').toLowerCase(),
+            nama: nama || username || 'Administrator', username: username || '',
+            roleText: r ? r.textContent : ''
+          }));
+        } catch (e) {}
+      }
     };
-    tampil(s.nama, s.username || s.userId, s.role, s.idCabang);
+    /* Render awal sudah dari cache final / sesi di atas; jangan ditimpa lagi
+       sebelum verifySession menjawab, itu sumber kedipnya. */
     if (s.sessionToken) {
       fetch('/api/proxy?action=verifySession&sessionToken=' + encodeURIComponent(s.sessionToken))
         .then(function (x) { return x.json(); })
@@ -143,9 +159,9 @@
               var f = (c.cabang || []).find(function (x) {
                 return String(x.idCabang) === String(nm);
               });
-              tampil(u.nama, u.username, u.role, f ? f.namaCabang : nm);
+              tampil(u.nama, u.username, u.role, f ? f.namaCabang : nm, true);
             })
-            .catch(function () { tampil(u.nama, u.username, u.role, u.idCabang || s.idCabang); });
+            .catch(function () { tampil(u.nama, u.username, u.role, u.idCabang || s.idCabang, true); });
         })
         .catch(function () {});
     }
