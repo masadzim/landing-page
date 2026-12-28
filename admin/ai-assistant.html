@@ -245,11 +245,129 @@
     .spinner{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.35);border-top-color:white;border-radius:50%;animation:spin .6s linear infinite;}
     @keyframes spin{to{transform:rotate(360deg)}}
 
+
+    /* ── Tab halaman ── */
+    .page-tabs{display:flex;gap:8px;flex-wrap:wrap;}
+    .page-tab{
+      display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:20px;
+      border:1.5px solid var(--border);background:var(--surface);cursor:pointer;
+      font-size:.82rem;font-weight:700;color:var(--text2);font-family:'Inter',sans-serif;transition:all .15s;
+    }
+    .page-tab:hover{border-color:var(--ai-accent);color:var(--ai-bg);}
+    .page-tab.active{background:var(--ai-bg);border-color:var(--ai-bg);color:white;}
+
+    /* ── Riwayat Chat Pelanggan ── */
+    .rc-card{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+      box-shadow:var(--sh);display:none;flex-direction:column;flex:1;min-height:500px;overflow:hidden;
+    }
+    .rc-card.show{display:flex;}
+    .rc-filters{
+      padding:14px 16px;border-bottom:1px solid var(--border);background:white;
+      display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;
+    }
+    .rc-field{display:flex;flex-direction:column;gap:4px;}
+    .rc-field label{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+    .rc-input{
+      padding:9px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);
+      font-size:.84rem;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:all .2s;
+    }
+    .rc-input:focus{border-color:var(--ai-accent);background:white;}
+    .rc-field.grow{flex:1;min-width:180px;}
+    .rc-btn{
+      padding:9px 16px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:white;
+      font-size:.82rem;font-weight:700;cursor:pointer;color:var(--text2);font-family:'Inter',sans-serif;
+      display:flex;align-items:center;gap:7px;transition:all .15s;
+    }
+    .rc-btn:hover{border-color:var(--ai-accent);color:var(--ai-bg);}
+    .rc-btn.primary{background:var(--ai-bg);border-color:var(--ai-bg);color:white;}
+    .rc-btn.primary:hover{background:#312E81;color:white;}
+    .rc-btn:disabled{opacity:.5;cursor:not-allowed;}
+    .rc-body{flex:1;display:grid;grid-template-columns:360px 1fr;min-height:0;}
+    .rc-list-col{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;background:white;}
+    .rc-list{flex:1;overflow-y:auto;min-height:0;}
+    .rc-thread{
+      width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);
+      padding:13px 16px;cursor:pointer;display:flex;gap:11px;align-items:flex-start;
+      font-family:'Inter',sans-serif;transition:background .15s;
+    }
+    .rc-thread:hover{background:var(--surface-hover);}
+    .rc-thread.active{background:#EEF2FF;}
+    .rc-avatar{
+      width:38px;height:38px;border-radius:50%;flex-shrink:0;color:white;font-weight:800;font-size:.9rem;
+      background:linear-gradient(135deg,var(--accent),#FFB347);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .rc-thread-main{flex:1;min-width:0;}
+    .rc-thread-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;}
+    .rc-nama{font-size:.88rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .rc-waktu{font-size:.68rem;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+    .rc-nomor{font-size:.72rem;color:var(--muted);margin-top:1px;}
+    .rc-snippet{
+      font-size:.78rem;color:var(--text2);margin-top:3px;line-height:1.45;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;
+    }
+    .rc-count{
+      display:inline-block;margin-top:6px;font-size:.66rem;font-weight:700;color:var(--ai-bg);
+      background:#EEF2FF;border-radius:20px;padding:2px 9px;
+    }
+    .rc-more{padding:12px 16px;border-top:1px solid var(--border);display:none;}
+    .rc-more.show{display:block;}
+    .rc-more .rc-btn{width:100%;justify-content:center;}
+    .rc-detail-col{display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,#F8F7FF 0%,var(--bg) 100%);}
+    .rc-detail-head{
+      padding:13px 18px;border-bottom:1px solid var(--border);background:white;
+      display:none;align-items:center;gap:11px;
+    }
+    .rc-detail-head.show{display:flex;}
+    .rc-back{display:none;}
+    .rc-detail-nama{font-size:.92rem;font-weight:700;}
+    .rc-detail-nomor{font-size:.74rem;color:var(--muted);}
+    .rc-messages{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;min-height:0;}
+    .rc-row{display:flex;flex-direction:column;max-width:78%;}
+    .rc-row.pelanggan{align-self:flex-start;align-items:flex-start;}
+    .rc-row.aladin{align-self:flex-end;align-items:flex-end;}
+    .rc-who{font-size:.66rem;font-weight:700;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;}
+    .rc-bubble{
+      padding:10px 14px;border-radius:var(--r);font-size:.86rem;line-height:1.55;
+      box-shadow:var(--sh);white-space:pre-wrap;word-break:break-word;
+    }
+    .rc-row.pelanggan .rc-bubble{background:white;color:var(--text);border-radius:0 var(--r) var(--r) var(--r);}
+    .rc-row.aladin .rc-bubble{background:var(--ai-bg);color:white;border-radius:var(--r) 0 var(--r) var(--r);}
+    .rc-msg-waktu{font-size:.66rem;color:var(--muted);margin-top:3px;}
+    .rc-chip{
+      align-self:center;display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;
+      font-size:.74rem;font-weight:700;margin:4px 0;text-align:center;
+    }
+    .rc-chip.confirmed{background:var(--ok-s);color:#047857;border:1px solid #A7F3D0;}
+    .rc-chip.cancelled{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;}
+    .rc-state{
+      flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      padding:36px 24px;text-align:center;color:var(--text2);font-size:.86rem;line-height:1.6;
+    }
+    .rc-state i{font-size:1.8rem;color:var(--muted);}
+    .rc-state.error{color:#B91C1C;}
+    .rc-state.error i{color:var(--err);}
+    .rc-spinner{
+      width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--ai-accent);
+      border-radius:50%;animation:spin .6s linear infinite;
+    }
+
     @media(max-width:768px){
       .sidebar{transform:translateX(-100%);}
       .main{margin-left:0;}
       .caption-panel{width:100%;}
       --caption-w:100%;
+      .page-body{padding:16px;}
+      .topbar{padding:0 16px;}
+      .rc-body{grid-template-columns:1fr;}
+      .rc-list-col{border-right:none;}
+      .rc-detail-col{display:none;}
+      .rc-card.show-detail .rc-list-col{display:none;}
+      .rc-card.show-detail .rc-detail-col{display:flex;}
+      .rc-back{display:flex;}
+      .rc-row{max-width:88%;}
+      .rc-field{flex:1;min-width:130px;}
     }
   </style>
 <link rel="stylesheet" href="admin-sidebar.css?v=5"/>
@@ -266,7 +384,7 @@
   <div class="topbar">
     <div>
       <div class="topbar-title"><i class="fas fa-robot" style="color:var(--ai-accent);margin-right:6px;"></i>AI Assistant</div>
-      <div class="topbar-sub">Tanya soal bisnis atau buat caption Meta — semua dalam satu tempat</div>
+      <div class="topbar-sub">Tanya soal bisnis, buat caption Meta, atau lihat riwayat chat pelanggan Mas Aladin</div>
     </div>
     <button onclick="openCaptionPanel()" id="btn-open-caption"
       style="display:flex;align-items:center;gap:8px;background:var(--accent);color:white;border:none;padding:9px 16px;border-radius:var(--r-sm);font-size:.82rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;">
@@ -275,6 +393,15 @@
   </div>
 
   <div class="page-body">
+    <div class="page-tabs" role="tablist">
+      <button class="page-tab active" id="tab-asisten" role="tab" onclick="switchTab('asisten')">
+        <i class="fas fa-robot"></i> Asisten Bisnis
+      </button>
+      <button class="page-tab" id="tab-riwayat" role="tab" onclick="switchTab('riwayat')">
+        <i class="fas fa-comments"></i> Riwayat Chat Pelanggan
+      </button>
+    </div>
+
     <div class="chat-card" id="chat-card">
       <!-- Header -->
       <div class="chat-header">
@@ -318,6 +445,48 @@
         <button class="btn-send" id="btn-send" onclick="sendChat()">
           <i class="fas fa-paper-plane"></i>
         </button>
+      </div>
+    </div>
+
+    <!-- ── Riwayat Chat Pelanggan (Mas Aladin) ── -->
+    <div class="rc-card" id="rc-card">
+      <div class="rc-filters">
+        <div class="rc-field grow">
+          <label for="rc-q">Cari nama / nomor / isi pesan</label>
+          <input type="search" class="rc-input" id="rc-q" placeholder="cth: Budi atau 0856..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();rcCari()}"/>
+        </div>
+        <div class="rc-field">
+          <label for="rc-dari">Dari tanggal</label>
+          <input type="date" class="rc-input" id="rc-dari"/>
+        </div>
+        <div class="rc-field">
+          <label for="rc-sampai">Sampai tanggal</label>
+          <input type="date" class="rc-input" id="rc-sampai"/>
+        </div>
+        <button class="rc-btn primary" id="rc-btn-cari" onclick="rcCari()"><i class="fas fa-search"></i> Cari</button>
+        <button class="rc-btn" onclick="rcReset()"><i class="fas fa-rotate-left"></i> Reset</button>
+      </div>
+      <div class="rc-body">
+        <div class="rc-list-col">
+          <div class="rc-list" id="rc-list"></div>
+          <div class="rc-more" id="rc-more">
+            <button class="rc-btn" id="rc-btn-more" onclick="rcMuatLebih()">Muat lebih</button>
+          </div>
+        </div>
+        <div class="rc-detail-col">
+          <div class="rc-detail-head" id="rc-detail-head">
+            <button class="rc-btn rc-back" onclick="rcKembali()" aria-label="Kembali ke daftar">
+              <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="rc-avatar" id="rc-detail-avatar">?</div>
+            <div>
+              <div class="rc-detail-nama" id="rc-detail-nama"></div>
+              <div class="rc-detail-nomor" id="rc-detail-nomor"></div>
+            </div>
+          </div>
+          <div class="rc-messages" id="rc-messages"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -481,8 +650,10 @@ function addTyping() {
 function removeTyping() { document.getElementById('typing-msg')?.remove(); }
 
 function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+const esc = escHtml;
 
 async function sendChat() {
   const inp = document.getElementById('chat-input');
@@ -645,6 +816,230 @@ function copyCaption(btn, idx) {
   }).catch(function() {
     showToast('Gagal menyalin. Pilih teks manual.');
   });
+}
+
+// ── TAB HALAMAN ───────────────────────────────────────────────
+function switchTab(name) {
+  const isRiwayat = name === 'riwayat';
+  document.getElementById('tab-asisten').classList.toggle('active', !isRiwayat);
+  document.getElementById('tab-riwayat').classList.toggle('active', isRiwayat);
+  document.getElementById('chat-card').style.display = isRiwayat ? 'none' : '';
+  document.getElementById('rc-card').classList.toggle('show', isRiwayat);
+  if (isRiwayat && !rcState.loaded && !rcState.loadingList) rcMuatDaftar(false);
+}
+
+// ── RIWAYAT CHAT PELANGGAN (Mas Aladin) ───────────────────────
+const RC_LIMIT = 50;
+const rcState = {
+  loaded: false, loadingList: false, loadingDetail: false,
+  offset: 0, total: 0, shown: 0, selected: '', threads: [],
+};
+
+function rcFilters() {
+  return {
+    q: document.getElementById('rc-q').value.trim(),
+    dari: document.getElementById('rc-dari').value,
+    sampai: document.getElementById('rc-sampai').value,
+  };
+}
+function rcAdaFilter(f) { return !!(f.q || f.dari || f.sampai); }
+
+// Waktu backend bisa ISO / "YYYY-MM-DD HH:mm:ss" / epoch — format Indonesia.
+function rcParseWaktu(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'number' || /^\d{10,13}$/.test(String(v).trim())) {
+    const n = Number(v);
+    const d = new Date(n < 1e12 ? n * 1000 : n);
+    return isNaN(d) ? null : d;
+  }
+  let str = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(str)) str = str.replace(' ', 'T');
+  const d = new Date(str);
+  return isNaN(d) ? null : d;
+}
+function rcFormatWaktu(v) {
+  const d = rcParseWaktu(v);
+  if (!d) return v ? String(v) : '—';
+  // Epoch / ISO ber-zona dikonversi ke WIB; string naive dianggap sudah WIB apa adanya.
+  const berZona = typeof v === 'number' || /(Z|[+-]\d{2}:?\d{2})$/.test(String(v).trim());
+  const tz = berZona ? { timeZone: 'Asia/Jakarta' } : {};
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', ...tz }) +
+    ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', ...tz }).replace(':', '.') + ' WIB';
+}
+
+function rcStateHtml(icon, text, isError, retryFn) {
+  return '<div class="rc-state' + (isError ? ' error' : '') + '">' +
+    (icon === 'spinner' ? '<div class="rc-spinner"></div>' : '<i class="fas ' + icon + '"></i>') +
+    '<div>' + esc(text) + '</div>' +
+    (retryFn ? '<button class="rc-btn" onclick="' + retryFn + '"><i class="fas fa-rotate-right"></i> Coba lagi</button>' : '') +
+    '</div>';
+}
+function rcErrorText(d) {
+  return (d && (d.error || d.message)) ||
+    'Gagal memuat riwayat chat. Endpoint riwayat mungkin belum tersedia di server — coba lagi nanti.';
+}
+
+async function rcMuatDaftar(append) {
+  if (rcState.loadingList) return;
+  const f = rcFilters();
+  if (f.dari && f.sampai && f.dari > f.sampai) {
+    showToast('Tanggal "dari" tidak boleh setelah "sampai"');
+    return;
+  }
+  rcState.loadingList = true;
+  const listEl = document.getElementById('rc-list');
+  const btnCari = document.getElementById('rc-btn-cari');
+  const btnMore = document.getElementById('rc-btn-more');
+  btnCari.disabled = true; btnMore.disabled = true;
+  if (!append) {
+    rcState.offset = 0; rcState.shown = 0; rcState.threads = [];
+    listEl.innerHTML = rcStateHtml('spinner', 'Memuat daftar percakapan…');
+    document.getElementById('rc-more').classList.remove('show');
+  } else {
+    btnMore.innerHTML = '<div class="spinner" style="border-color:var(--border);border-top-color:var(--ai-accent);"></div> Memuat…';
+  }
+  try {
+    const d = await apiPost('getChatThreads', {
+      q: f.q, dari: f.dari, sampai: f.sampai, limit: RC_LIMIT, offset: rcState.offset,
+    });
+    if (!d || !d.success) throw new Error(rcErrorText(d));
+    const threads = Array.isArray(d.threads) ? d.threads : [];
+    rcState.total = Number(d.total ?? threads.length) || 0;
+    rcState.threads = append ? rcState.threads.concat(threads) : threads;
+    rcState.shown = rcState.threads.length;
+    rcState.offset = rcState.shown;
+    rcState.loaded = true;
+    rcRenderDaftar(f);
+  } catch (e) {
+    if (!append) {
+      listEl.innerHTML = rcStateHtml('fa-triangle-exclamation',
+        e && e.message ? e.message : rcErrorText(null), true, 'rcMuatDaftar(false)');
+    } else {
+      showToast('Gagal memuat berikutnya. Coba lagi.');
+    }
+  } finally {
+    rcState.loadingList = false;
+    btnCari.disabled = false; btnMore.disabled = false;
+    btnMore.textContent = 'Muat lebih';
+  }
+}
+
+function rcRenderDaftar(f) {
+  const listEl = document.getElementById('rc-list');
+  if (!rcState.threads.length) {
+    listEl.innerHTML = rcStateHtml('fa-comments',
+      rcAdaFilter(f)
+        ? 'Tidak ditemukan percakapan yang cocok dengan pencarian/filter ini.'
+        : 'Belum ada percakapan pelanggan dengan Mas Aladin.');
+  } else {
+    listEl.innerHTML = rcState.threads.map(function (t) {
+      const nama = String(t.nama || '').trim() || String(t.noWA || '—');
+      const aktif = String(t.noWA || '') === rcState.selected;
+      return '<button class="rc-thread' + (aktif ? ' active' : '') + '" data-nowa="' + esc(t.noWA || '') + '">' +
+        '<div class="rc-avatar">' + esc(nama.charAt(0).toUpperCase() || '?') + '</div>' +
+        '<div class="rc-thread-main">' +
+          '<div class="rc-thread-top"><span class="rc-nama">' + esc(nama) + '</span>' +
+          '<span class="rc-waktu">' + esc(rcFormatWaktu(t.waktuTerakhir)) + '</span></div>' +
+          '<div class="rc-nomor">' + esc(t.noWA || '') + '</div>' +
+          '<div class="rc-snippet">' + esc(t.pesanTerakhir || '') + '</div>' +
+          '<span class="rc-count">' + esc(Number(t.jumlahPesan) || 0) + ' pesan</span>' +
+        '</div></button>';
+    }).join('');
+    listEl.querySelectorAll('.rc-thread').forEach(function (el) {
+      el.addEventListener('click', function () { rcBukaThread(el.dataset.nowa); });
+    });
+  }
+  const more = document.getElementById('rc-more');
+  const sisa = rcState.total - rcState.shown;
+  more.classList.toggle('show', sisa > 0);
+  if (sisa > 0) {
+    document.getElementById('rc-btn-more').textContent =
+      'Muat lebih (' + rcState.shown + ' dari ' + rcState.total + ')';
+  }
+  if (!rcState.selected) {
+    document.getElementById('rc-messages').innerHTML =
+      rcStateHtml('fa-comment-dots', 'Pilih pelanggan di daftar untuk melihat isi percakapannya dengan Mas Aladin.');
+  }
+}
+
+function rcCari() { rcMuatDaftar(false); }
+function rcMuatLebih() { rcMuatDaftar(true); }
+function rcReset() {
+  document.getElementById('rc-q').value = '';
+  document.getElementById('rc-dari').value = '';
+  document.getElementById('rc-sampai').value = '';
+  rcMuatDaftar(false);
+}
+function rcKembali() {
+  document.getElementById('rc-card').classList.remove('show-detail');
+}
+
+async function rcBukaThread(noWA) {
+  if (!noWA || rcState.loadingDetail) return;
+  rcState.selected = String(noWA);
+  rcState.loadingDetail = true;
+  document.getElementById('rc-card').classList.add('show-detail');
+  document.querySelectorAll('#rc-list .rc-thread').forEach(function (el) {
+    el.classList.toggle('active', el.dataset.nowa === rcState.selected);
+  });
+  const t = rcState.threads.find(function (x) { return String(x.noWA || '') === rcState.selected; });
+  const nama = (t && String(t.nama || '').trim()) || rcState.selected;
+  document.getElementById('rc-detail-head').classList.add('show');
+  document.getElementById('rc-detail-avatar').textContent = nama.charAt(0).toUpperCase() || '?';
+  document.getElementById('rc-detail-nama').textContent = nama;
+  document.getElementById('rc-detail-nomor').textContent = rcState.selected;
+  const msgEl = document.getElementById('rc-messages');
+  msgEl.innerHTML = rcStateHtml('spinner', 'Memuat percakapan…');
+  const f = rcFilters();
+  try {
+    const d = await apiPost('getChatThread', {
+      noWA: rcState.selected, dari: f.dari, sampai: f.sampai, limit: 200,
+    });
+    if (!d || !d.success) throw new Error(rcErrorText(d));
+    const messages = Array.isArray(d.messages) ? d.messages : [];
+    if (!messages.length) {
+      msgEl.innerHTML = rcStateHtml('fa-comment-slash',
+        rcAdaFilter(f)
+          ? 'Tidak ada pesan pada rentang tanggal yang dipilih.'
+          : 'Belum ada pesan dalam percakapan ini.');
+      return;
+    }
+    msgEl.innerHTML = messages.map(rcRenderPesan).join('');
+    msgEl.scrollTop = msgEl.scrollHeight;
+  } catch (e) {
+    msgEl.innerHTML = rcStateHtml('fa-triangle-exclamation',
+      e && e.message ? e.message : rcErrorText(null), true,
+      'rcBukaThread(rcState.selected)');
+  } finally {
+    rcState.loadingDetail = false;
+  }
+}
+
+function rcBubble(siapa, label, text, waktu) {
+  return '<div class="rc-row ' + siapa + '">' +
+    '<div class="rc-who">' + esc(label) + '</div>' +
+    '<div class="rc-bubble">' + esc(text) + '</div>' +
+    '<div class="rc-msg-waktu">' + esc(rcFormatWaktu(waktu)) + '</div></div>';
+}
+
+function rcRenderPesan(m) {
+  let html = '';
+  const user = String((m && m.user) || '').trim();
+  let bot = String((m && m.bot) || '');
+  if (user) html += rcBubble('pelanggan', 'Pelanggan', user, m.waktu);
+  // Penanda status pesanan dari Mas Aladin -> chip di tengah, bukan bubble mentah.
+  const marker = bot.match(/\[ORDER (CONFIRMED|CANCELLED)\]\s*(\S+)?/);
+  let chip = '';
+  if (marker) {
+    bot = bot.replace(marker[0], '').trim();
+    const orderId = marker[2] ? ' • ' + marker[2] : '';
+    chip = marker[1] === 'CONFIRMED'
+      ? '<div class="rc-chip confirmed"><i class="fas fa-circle-check"></i> Pesanan terkonfirmasi' + esc(orderId) + '</div>'
+      : '<div class="rc-chip cancelled"><i class="fas fa-circle-xmark"></i> Pesanan dibatalkan' + esc(orderId) + '</div>';
+  }
+  if (bot.trim()) html += rcBubble('aladin', 'Mas Aladin', bot.trim(), m.waktu);
+  html += chip;
+  return html;
 }
 </script>
 </body>
