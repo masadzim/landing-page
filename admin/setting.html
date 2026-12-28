@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Pengaturan — The Kebab Factory</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <!-- CodeMirror for CSS/HTML editor -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"/>
@@ -887,6 +887,24 @@ ${css}
     <div class="menu-item"><span>Triple Special</span><span class="price">Rp 25.000</span></div>
   </div>
   <button class="btn">Pesan Sekarang</button>
+
+<style>
+/* Setting UI mobile fix 2026-12-28 */
+@media(max-width:768px){
+  .content{flex-direction:column!important;gap:14px!important;padding:16px!important}
+  .settings-nav{width:100%!important;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .settings-nav-item{white-space:nowrap;flex-shrink:0;margin-bottom:0!important}
+  .settings-content{width:100%}
+  .form-grid{grid-template-columns:1fr!important}
+  .topbar{padding:0 16px!important}
+  .card-body{padding:16px!important}
+  input,select,textarea{max-width:100%}
+  .CodeMirror{max-width:100%;font-size:12px}
+}
+.main{min-width:0}
+.content{min-width:0}
+img,iframe{max-width:100%}
+</style>
 </body>
 </html>`;
   document.getElementById('preview-frame').srcdoc = html;
