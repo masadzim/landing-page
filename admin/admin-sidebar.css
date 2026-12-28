@@ -1,6 +1,9 @@
 /* Sidebar admin bersama — satu sumber untuk semua halaman admin.
    Naikkan ?v= di include tiap halaman bila file ini berubah. */
-#admin-sidebar{width:var(--sidebar-w,260px);flex-shrink:0}
+/* Placeholder tidak mengambil ruang: sidebar fixed, offset tunggal dari .main{margin-left} tiap halaman */
+#admin-sidebar{width:0;flex:0 0 0}
+.main{min-width:0}
+body{overflow-x:hidden}
 .sidebar{width:var(--sidebar-w,260px);height:100dvh;max-height:100dvh;background:var(--surface,#fff);border-right:1px solid var(--border,#E2E8F0);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;transition:transform .3s;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .sidebar-header{padding:20px 20px 16px;border-bottom:1px solid var(--border,#E2E8F0);display:flex;align-items:center;gap:10px}
 .sidebar-logo{width:36px;height:36px;object-fit:cover;background:#FFF3E0;border-radius:10px;padding:0;flex-shrink:0}
@@ -10,8 +13,8 @@
 .sidebar-user .user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent,#FF6B00),#FFB347);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.9rem;flex-shrink:0}
 .sidebar-user .name{font-size:.82rem;font-weight:700}
 .sidebar-user .role{font-size:.68rem;color:var(--muted,#94A3B8);text-transform:uppercase;letter-spacing:.5px;word-break:break-word}
-.nav-section{padding:8px 12px 4px;font-size:.65rem;font-weight:700;color:var(--muted,#94A3B8);text-transform:uppercase;letter-spacing:1px;margin-top:8px}
-.sidebar .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:2px 8px;border-radius:var(--r-sm,10px);cursor:pointer;transition:all .15s;font-size:.84rem;font-weight:500;color:var(--text2,#475569);text-decoration:none}
+.nav-section{padding:6px 12px 2px;font-size:.65rem;font-weight:700;color:var(--muted,#94A3B8);text-transform:uppercase;letter-spacing:1px;margin-top:5px}
+.sidebar .nav-item{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:2px 8px;border-radius:var(--r-sm,10px);cursor:pointer;transition:all .15s;font-size:.84rem;font-weight:500;color:var(--text2,#475569);text-decoration:none}
 .sidebar .nav-item:hover{background:var(--surface-hover,#F1F5F9);color:var(--text,#0F172A)}
 .sidebar .nav-item.active{background:var(--accent-s,#FFF4ED);color:var(--accent,#FF6B00);font-weight:700}
 .sidebar .nav-item.active i{color:var(--accent,#FF6B00)}
@@ -25,3 +28,6 @@
   .sidebar{transform:translateX(-100%)}
   .sidebar.open{transform:translateX(0)}
 }
+
+.sidebar{padding-bottom:64px}
+.sidebar-footer{margin-top:auto}
