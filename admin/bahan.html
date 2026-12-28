@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Bahan &amp; Resep — The Kebab Factory</title>
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root{
+      --bg:#F8FAFC;--surface:#FFFFFF;--surface-hover:#F1F5F9;
+      --border:#E2E8F0;--text:#0F172A;--text2:#475569;--muted:#94A3B8;
+      --accent:#FF6B00;--accent-d:#E05E00;--accent-s:#FFF4ED;
+      --ok:#10B981;--ok-s:#ECFDF5;--err:#EF4444;--err-s:#FEF2F2;
+      --warn:#F59E0B;--warn-s:#FFFBEB;
+      --sidebar-w:260px;--topbar-h:64px;--r:16px;--r-sm:10px;
+      --sh:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+      --sh-md:0 4px 16px rgba(0,0,0,0.08);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden;}
+
+    /* Sidebar (pola dashboard.html) */
+    .sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;transition:transform 0.3s;}
+    .sidebar-header{padding:20px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+    .sidebar-logo{width:36px;height:36px;object-fit:contain;background:var(--accent);border-radius:10px;padding:4px;flex-shrink:0;}
+    .sidebar-brand h2{font-size:0.95rem;font-weight:800;letter-spacing:-0.3px;}
+    .sidebar-brand p{font-size:0.65rem;color:var(--muted);font-weight:500;}
+    .sidebar-user{margin:12px;padding:12px;background:var(--bg);border-radius:var(--r-sm);display:flex;align-items:center;gap:10px;}
+    .user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#FFB347);display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:0.9rem;flex-shrink:0;}
+    .user-info{min-width:0;}
+    .user-info .name{font-size:0.82rem;font-weight:700;overflow-wrap:anywhere;}
+    .user-info .role{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;overflow-wrap:anywhere;}
+    .nav-section{padding:8px 12px 4px;font-size:0.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:8px;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:2px 8px;border-radius:var(--r-sm);cursor:pointer;transition:all 0.15s;font-size:0.84rem;font-weight:500;color:var(--text2);text-decoration:none;}
+    .nav-item:hover{background:var(--surface-hover);color:var(--text);}
+    .nav-item.active{background:var(--accent-s);color:var(--accent);font-weight:700;}
+    .nav-item.active i{color:var(--accent);}
+    .nav-item i{width:18px;text-align:center;font-size:0.9rem;color:var(--muted);}
+    .sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid var(--border);}
+    .btn-logout{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;background:none;border:none;border-radius:var(--r-sm);cursor:pointer;font-size:0.84rem;font-weight:600;color:var(--err);font-family:'Inter',sans-serif;transition:background 0.15s;}
+    .btn-logout:hover{background:var(--err-s);}
+
+    /* Main */
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-width:0;}
+    .topbar{min-height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:10px 28px;position:sticky;top:0;z-index:50;gap:12px;flex-wrap:wrap;}
+    .topbar-title{font-size:1rem;font-weight:700;}
+    .topbar-sub{font-size:0.78rem;color:var(--muted);}
+    .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .content{padding:28px;}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:none;border-radius:var(--r-sm);font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s;}
+    .btn:disabled{opacity:0.55;cursor:not-allowed;}
+    .btn-primary{background:var(--accent);color:white;}
+    .btn-primary:hover:not(:disabled){background:var(--accent-d);box-shadow:0 4px 12px rgba(255,107,0,0.25);}
+    .btn-secondary{background:var(--surface);color:var(--text2);border:1.5px solid var(--border);}
+    .btn-secondary:hover:not(:disabled){background:var(--surface-hover);}
+    .btn-danger{background:var(--err-s);color:var(--err);border:1px solid #FECACA;}
+    .btn-danger:hover:not(:disabled){background:#FEE2E2;}
+    .btn-ok{background:var(--ok-s);color:var(--ok);border:1px solid #A7F3D0;}
+    .btn-ok:hover:not(:disabled){background:#D1FAE5;}
+    .btn-sm{padding:6px 12px;font-size:0.75rem;}
+    .btn-icon{width:32px;height:32px;padding:0;border-radius:8px;flex-shrink:0;}
+
+    .tab-bar{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:4px;margin-bottom:24px;width:fit-content;max-width:100%;overflow-x:auto;}
+    .tab-btn{padding:8px 18px;border:none;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;color:var(--text2);background:transparent;transition:all 0.15s;white-space:nowrap;}
+    .tab-btn.active{background:var(--accent);color:white;}
+    .tab-btn:hover:not(.active){background:var(--surface-hover);}
+    .tab-pane{display:none;}
+    .tab-pane.active{display:block;animation:fadeIn 0.2s ease;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:20px;}
+    .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+    .card-title{font-size:0.9rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+    .card-body{padding:20px;}
+    .note{background:var(--warn-s);border:1px solid #FDE68A;color:#92400E;border-radius:var(--r-sm);padding:12px 16px;font-size:0.82rem;line-height:1.6;margin-bottom:20px;}
+    .note.info{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF;}
+    .error-box{display:none;background:var(--err-s);border:1px solid #FECACA;color:#991B1B;border-radius:var(--r-sm);padding:12px 16px;font-size:0.84rem;font-weight:600;line-height:1.5;margin-bottom:20px;overflow-wrap:anywhere;}
+    .error-box.show{display:block;}
+
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1;}
+    .search-wrap{position:relative;flex:1;min-width:200px;}
+    .search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:0.85rem;}
+    .search-input{width:100%;padding:9px 12px 9px 36px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:0.84rem;font-family:'Inter',sans-serif;color:var(--text);outline:none;}
+    .search-input:focus{border-color:var(--accent);background:white;}
+
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+    table{width:100%;border-collapse:collapse;}
+    thead th{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg);white-space:nowrap;}
+    tbody tr{transition:background 0.1s;}
+    tbody tr:hover{background:var(--surface-hover);}
+    tbody td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:0.84rem;vertical-align:middle;}
+    tbody tr:last-child td{border-bottom:none;}
+    .num{white-space:nowrap;font-variant-numeric:tabular-nums;}
+    .muted{color:var(--muted);font-size:0.76rem;}
+    .stok-rendah{color:var(--err);font-weight:800;}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;white-space:nowrap;}
+    .badge-active{background:var(--ok-s);color:var(--ok);}
+    .badge-hidden{background:var(--bg);color:var(--muted);border:1px solid var(--border);}
+    .badge-low{background:var(--err-s);color:var(--err);}
+    .aksi{display:flex;gap:6px;flex-wrap:wrap;}
+
+    /* Modal & form (pola produk.html) */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--surface);border-radius:var(--r);width:100%;max-width:620px;box-shadow:0 20px 60px rgba(0,0,0,0.2);margin:auto;}
+    .modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);border-radius:var(--r) var(--r) 0 0;z-index:1;}
+    .modal-title{font-size:1rem;font-weight:700;}
+    .modal-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.1rem;padding:4px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+    .modal-close:hover{background:var(--surface-hover);color:var(--text);}
+    .modal-body{padding:24px;}
+    .modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .field{margin-bottom:16px;}
+    .field.span2{grid-column:1/-1;}
+    label.flabel{display:block;font-size:0.78rem;font-weight:600;color:var(--text);margin-bottom:6px;}
+    .req{color:var(--err);}
+    input[type=text],input[type=number],select.finput{width:100%;padding:10px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:0.88rem;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:all 0.2s;}
+    input:focus,select.finput:focus{border-color:var(--accent);background:white;box-shadow:0 0 0 3px rgba(255,107,0,0.08);}
+    .field-hint{font-size:0.72rem;color:var(--muted);margin-top:5px;line-height:1.5;}
+    .preview-harga{background:var(--accent-s);border:1px solid rgba(255,107,0,0.2);border-radius:var(--r-sm);padding:10px 14px;font-size:0.82rem;font-weight:600;color:var(--text2);}
+
+    /* Resep */
+    .komponen-row{display:grid;grid-template-columns:2fr 1fr auto auto;gap:10px;align-items:end;margin-bottom:12px;}
+    .komponen-row .field{margin-bottom:0;}
+    .komponen-biaya{font-size:0.78rem;color:var(--text2);white-space:nowrap;padding-bottom:12px;min-width:110px;text-align:right;}
+    .resep-item{border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 16px;margin-bottom:12px;background:var(--bg);}
+    .resep-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+    .resep-nama{font-weight:800;font-size:0.92rem;overflow-wrap:anywhere;}
+    .resep-komponen{font-size:0.82rem;color:var(--text2);line-height:1.7;overflow-wrap:anywhere;}
+
+    #toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px);}
+    .toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 16px;box-shadow:var(--sh-md);font-size:0.82rem;font-weight:500;display:flex;align-items:center;gap:10px;min-width:280px;animation:toastIn 0.3s ease;overflow-wrap:anywhere;}
+    @keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .toast.success i{color:var(--ok);}
+    .toast.error i{color:var(--err);}
+    .toast.info i{color:var(--accent);}
+    .empty{text-align:center;padding:48px 20px;color:var(--muted);}
+    .empty i{font-size:2.5rem;margin-bottom:12px;display:block;opacity:0.35;}
+    .empty p{font-size:0.84rem;line-height:1.6;}
+
+    @media(max-width:768px){
+      .sidebar{transform:translateX(-100%);}
+      .sidebar.open{transform:translateX(0);box-shadow:var(--sh-md);}
+      .main{margin-left:0;}
+      .form-grid{grid-template-columns:1fr;}
+      .content{padding:16px;}
+      .topbar{padding:10px 16px;}
+      .komponen-row{grid-template-columns:1fr auto;}
+      .komponen-biaya{grid-column:1/-1;text-align:left;padding-bottom:0;}
+      .modal-overlay{padding:16px 10px;}
+      .modal-body{padding:18px;}
+      .toast{min-width:0;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <img src="../kebab-bot.png" alt="Mas Aladin" class="sidebar-logo"/>
+    <div class="sidebar-brand">
+      <h2>The Kebab Factory</h2>
+      <p>Management System</p>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="user-avatar">A</div>
+    <div class="user-info">
+      <div class="name" id="user-name">Administrator</div>
+      <div class="role" id="user-role">Admin</div>
+    </div>
+  </div>
+  <div class="nav-section">Utama</div>
+  <a class="nav-item" href="dashboard.html"><i class="fas fa-chart-pie"></i> Overview</a>
+  <a class="nav-item" href="dashboard.html"><i class="fas fa-receipt"></i> Semua Order</a>
+  <div class="nav-section">Laporan</div>
+  <a class="nav-item" href="dashboard.html"><i class="fas fa-hamburger"></i> Produk Terlaris</a>
+  <a class="nav-item" href="dashboard.html"><i class="fas fa-store"></i> Per Cabang</a>
+  <a class="nav-item" href="dashboard.html"><i class="fas fa-clock"></i> Rush Hour</a>
+  <a class="nav-item" href="dashboard.html"><i class="fas fa-chart-line"></i> Trend Revenue</a>
+  <div class="nav-section">Kelola</div>
+  <a class="nav-item" href="produk.html"><i class="fas fa-boxes-stacked"></i> Produk &amp; Varian</a>
+  <a class="nav-item active" href="bahan.html"><i class="fas fa-wheat-awn"></i> Bahan &amp; Resep</a>
+  <a class="nav-item" href="promo.html"><i class="fas fa-tag"></i> Promo</a>
+  <a class="nav-item" href="cabang.html"><i class="fas fa-code-branch"></i> Cabang</a>
+  <a class="nav-item" href="user.html"><i class="fas fa-users"></i> User &amp; Akses</a>
+  <a class="nav-item" href="konten.html"><i class="fas fa-photo-film"></i> Konten Web</a>
+  <a class="nav-item" href="setting.html"><i class="fas fa-sliders"></i> Pengaturan</a>
+  <a class="nav-item" href="ai-assistant.html"><i class="fas fa-robot"></i> AI Assistant</a>
+  <div class="sidebar-footer">
+    <button class="btn-logout" onclick="doLogout()"><i class="fas fa-right-from-bracket"></i> Keluar</button>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button style="display:none;background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text2)" id="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div>
+        <div class="topbar-title">Bahan &amp; Resep</div>
+        <div class="topbar-sub">Stok bahan, takaran resep, HPP &amp; profit per pcs</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-secondary" onclick="muatSemua()"><i class="fas fa-rotate-right"></i> Refresh</button>
+      <button class="btn btn-primary" onclick="openBahanModal()"><i class="fas fa-plus"></i> Tambah Bahan</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="error-box" id="error-box" role="alert"></div>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('bahan',this)"><i class="fas fa-wheat-awn"></i> Bahan</button>
+      <button class="tab-btn" onclick="switchTab('resep',this)"><i class="fas fa-book-open"></i> Resep</button>
+      <button class="tab-btn" onclick="switchTab('hpp',this)"><i class="fas fa-calculator"></i> HPP &amp; Profit</button>
+    </div>
+
+    <!-- TAB: BAHAN -->
+    <div class="tab-pane active" id="tab-bahan">
+      <div class="note info">
+        <strong>Cara baca satuan:</strong> bahan dibeli dalam <em>satuan beli</em> (cth: kg, pack) lalu dipakai dalam
+        <em>satuan pakai</em> (cth: gram, lembar). <strong>Konversi</strong> = jumlah satuan pakai dalam 1 satuan beli —
+        1 kg daging = 1000 gram, 1 pack kulit = 20 lembar. Stok di bawah tercatat dalam satuan pakai.
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <i class="fas fa-search"></i>
+              <input type="text" class="search-input" id="search-bahan" placeholder="Cari bahan..." oninput="renderBahan()"/>
+            </div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted)" id="bahan-count"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bahan</th><th>Satuan Beli → Pakai</th><th>Konversi</th>
+                <th>Harga Beli</th><th>Harga / Satuan Pakai</th><th>Stok</th><th>Status</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bahan-tbody">
+              <tr><td colspan="8" class="empty"><i class="fas fa-spinner fa-spin"></i><p>Memuat bahan...</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: RESEP -->
+    <div class="tab-pane" id="tab-resep">
+      <div class="note">
+        <strong>Penting:</strong> takaran bawaan/contoh <strong>wajib ditimbang ulang</strong> sesuai praktik dapur sebelum
+        dipakai mengambil keputusan harga. Takaran di sini dalam satuan pakai bahan (gram, lembar, ml, dst).
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-pen-to-square" style="color:var(--accent)"></i> Susun / Edit Resep</div>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="flabel">Nama Menu <span class="req">*</span></label>
+            <input type="text" id="r-nama-menu" placeholder="cth: Kebab Original" list="menu-list"/>
+            <datalist id="menu-list"></datalist>
+            <div class="field-hint">Pilih menu yang sudah ada atau ketik nama menu baru persis seperti nama produknya.</div>
+          </div>
+          <div id="komponen-list"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+            <button class="btn btn-secondary" onclick="tambahBarisKomponen()"><i class="fas fa-plus"></i> Tambah Komponen</button>
+            <button class="btn btn-primary" id="btn-save-resep" onclick="saveResep()"><i class="fas fa-check"></i> Simpan Resep</button>
+            <button class="btn btn-secondary" onclick="resetFormResep()">Bersihkan Form</button>
+          </div>
+          <div class="preview-harga" id="resep-estimasi" style="margin-top:16px;">Estimasi biaya komponen: —</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-book-open" style="color:var(--accent)"></i> Resep Tersimpan</div>
+          <div style="font-size:0.78rem;color:var(--muted)" id="resep-count"></div>
+        </div>
+        <div class="card-body" id="resep-list">
+          <div class="empty"><i class="fas fa-spinner fa-spin"></i><p>Memuat resep...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: HPP -->
+    <div class="tab-pane" id="tab-hpp">
+      <div class="note">
+        <strong>Catatan:</strong> takaran default/contoh pada resep <strong>wajib ditimbang</strong> dan
+        <strong>harga bahan harus diinput</strong> (tab Bahan) agar HPP di bawah nyata. Bila harga bahan masih kosong/nol,
+        HPP dan profit belum bisa dipercaya. “Stok cukup untuk” dihitung dari komponen resep yang paling cepat habis.
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-calculator" style="color:var(--accent)"></i> HPP &amp; Profit per Menu</div>
+          <div style="font-size:0.78rem;color:var(--muted)" id="hpp-count"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Menu</th><th>Harga Jual</th><th>HPP / Pcs</th>
+                <th>Profit / Pcs</th><th>Margin</th><th>Stok Cukup Untuk</th>
+              </tr>
+            </thead>
+            <tbody id="hpp-tbody">
+              <tr><td colspan="6" class="empty"><i class="fas fa-spinner fa-spin"></i><p>Memuat HPP...</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BAHAN -->
+<div class="modal-overlay" id="modal-bahan">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-bahan-title">Tambah Bahan</div>
+      <button class="modal-close" onclick="closeModal('modal-bahan')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="b-id"/>
+      <div class="form-grid">
+        <div class="field span2">
+          <label class="flabel">Nama Bahan <span class="req">*</span></label>
+          <input type="text" id="b-nama" placeholder="cth: Daging Sapi / Kulit Tortilla"/>
+        </div>
+        <div class="field">
+          <label class="flabel">Satuan Beli <span class="req">*</span></label>
+          <input type="text" id="b-satuan-beli" placeholder="cth: kg / pack / botol" oninput="previewHargaPakai()"/>
+          <div class="field-hint">Satuan saat kulakan dari supplier.</div>
+        </div>
+        <div class="field">
+          <label class="flabel">Satuan Pakai <span class="req">*</span></label>
+          <input type="text" id="b-satuan-pakai" placeholder="cth: gram / lembar / ml" oninput="previewHargaPakai()"/>
+          <div class="field-hint">Satuan saat dipakai di resep &amp; stok.</div>
+        </div>
+        <div class="field">
+          <label class="flabel">Konversi <span class="req">*</span></label>
+          <input type="number" id="b-konversi" placeholder="cth: 1000" min="0" step="any" oninput="previewHargaPakai()"/>
+          <div class="field-hint">Jumlah satuan pakai dalam 1 satuan beli. Contoh: 1 kg = <strong>1000</strong> gram; 1 pack kulit isi 20 = <strong>20</strong> lembar; 1 botol 1000 ml = <strong>1000</strong> ml.</div>
+        </div>
+        <div class="field">
+          <label class="flabel">Harga Beli (Rp / satuan beli)</label>
+          <input type="number" id="b-harga-beli" placeholder="cth: 120000" min="0" step="any" oninput="previewHargaPakai()"/>
+          <div class="field-hint">Harga 1 satuan beli terakhir. Kosong/nol = HPP belum nyata.</div>
+        </div>
+        <div class="field">
+          <label class="flabel">Stok Saat Ini (satuan pakai)</label>
+          <input type="number" id="b-stok" placeholder="cth: 5000" min="0" step="any"/>
+          <div class="field-hint">Dalam satuan pakai, bukan satuan beli. Untuk kulakan, lebih cepat pakai tombol “Tambah Stok Kulakan”.</div>
+        </div>
+        <div class="field">
+          <label class="flabel">Stok Minimum (satuan pakai)</label>
+          <input type="number" id="b-stok-minimum" placeholder="cth: 1000" min="0" step="any"/>
+          <div class="field-hint">Stok tampil merah bila sudah mencapai/di bawah angka ini.</div>
+        </div>
+        <div class="field">
+          <label class="flabel">Status</label>
+          <select class="finput" id="b-aktif">
+            <option value="true">Aktif</option>
+            <option value="false">Nonaktif</option>
+          </select>
+        </div>
+        <div class="field span2">
+          <div class="preview-harga" id="b-preview">Harga per satuan pakai: —</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-bahan')">Batal</button>
+      <button class="btn btn-primary" id="btn-save-bahan" onclick="saveBahan()"><i class="fas fa-check"></i> Simpan Bahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TAMBAH STOK KULAKAN -->
+<div class="modal-overlay" id="modal-kulakan">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Tambah Stok Kulakan</div>
+      <button class="modal-close" onclick="closeModal('modal-kulakan')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="k-id"/>
+      <div class="note info" id="k-info" style="margin-bottom:16px;">—</div>
+      <div class="form-grid">
+        <div class="field">
+          <label class="flabel">Jumlah Kulakan (satuan beli) <span class="req">*</span></label>
+          <input type="number" id="k-jumlah" placeholder="cth: 5" min="0" step="any" oninput="previewKulakan()"/>
+          <div class="field-hint" id="k-jumlah-hint">Stok bertambah jumlah × konversi.</div>
+        </div>
+        <div class="field">
+          <label class="flabel">Harga Beli Terbaru (Rp / satuan beli)</label>
+          <input type="number" id="k-harga-beli" placeholder="cth: 120000" min="0" step="any" oninput="previewKulakan()"/>
+          <div class="field-hint">Harga kulakan kali ini; menggantikan harga beli tersimpan.</div>
+        </div>
+        <div class="field span2">
+          <div class="preview-harga" id="k-preview">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-kulakan')">Batal</button>
+      <button class="btn btn-primary" id="btn-save-kulakan" onclick="saveKulakan()"><i class="fas fa-check"></i> Tambahkan ke Stok</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+const API = '/api/proxy';
+
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+let session = null;
+let bahanList = [];
+let resepList = [];
+let hppList = [];
+
+const fRp = n => 'Rp ' + (Number(n)||0).toLocaleString('id-ID',{maximumFractionDigits:2});
+const fNum = n => (Number(n)||0).toLocaleString('id-ID',{maximumFractionDigits:2});
+const fPct = n => (Number(n)||0).toLocaleString('id-ID',{maximumFractionDigits:1}) + '%';
+function isAktif(v){
+  if(v===undefined||v===null||v==='') return true;
+  if(typeof v==='boolean') return v;
+  const s=String(v).trim().toLowerCase();
+  return !(s==='false'||s==='0'||s==='tidak'||s==='nonaktif'||s==='sembunyikan');
+}
+function hargaPerPakai(b){
+  const dariApi = Number(b && b.hargaPerPakai);
+  if(isFinite(dariApi) && dariApi>0) return dariApi;
+  const konversi = Number(b && b.konversi)||0;
+  return konversi>0 ? (Number(b.hargaBeli)||0)/konversi : 0;
+}
+function cariBahan(idBahan){ return bahanList.find(b=>String(b.idBahan)===String(idBahan)) || null; }
+
+/* ── Auth & API (pola dashboard.html) ─────────────────────── */
+function checkAuth() {
+  try {
+    const raw = localStorage.getItem('kf_session');
+    if (!raw) return redirect();
+    session = JSON.parse(raw);
+    if (!session?.sessionToken) return redirect();
+    if (session.role !== 'admin') return redirect();
+    const ini = (session.nama||'A')[0].toUpperCase();
+    document.getElementById('user-avatar').textContent = ini;
+    document.getElementById('user-name').textContent   = session.nama||'Admin';
+    document.getElementById('user-role').textContent   = (session.role||'admin').toUpperCase();
+    fetch(`${API}?action=verifySession&sessionToken=${session.sessionToken}`)
+      .then(r=>r.json())
+      .then(d=>{ if(!d.success) redirect(); })
+      .catch(()=>{});
+  } catch(e) { redirect(); }
+}
+function redirect() {
+  localStorage.removeItem('kf_session');
+  window.location.href='../login.html';
+}
+function doLogout() {
+  if(!confirm('Yakin ingin keluar?')) return;
+  localStorage.removeItem('kf_session');
+  window.location.href='../login.html';
+}
+async function apiPost(action, extra={}) {
+  const body = new URLSearchParams({
+    action,
+    sessionToken: session.sessionToken,
+    ...extra
+  });
+  const res = await fetch(API, {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body
+  });
+  return res.json();
+}
+/* apiPost + cek success: error API selalu ditampilkan, tidak diam. */
+async function apiCall(action, extra={}) {
+  let d;
+  try {
+    d = await apiPost(action, extra);
+  } catch(e) {
+    throw new Error('Gagal menghubungi server ('+action+'): '+(e && e.message ? e.message : e));
+  }
+  if(!d || d.success!==true) {
+    throw new Error((d && (d.message||d.error)) || ('Server menolak permintaan '+action+'.'));
+  }
+  return d;
+}
+function tampilError(err){
+  const msg = err && err.message ? err.message : String(err||'Terjadi kesalahan.');
+  const box = document.getElementById('error-box');
+  box.textContent = '⚠ ' + msg;
+  box.classList.add('show');
+  toast(msg,'error');
+}
+function bersihError(){
+  const box = document.getElementById('error-box');
+  box.textContent = '';
+  box.classList.remove('show');
+}
+function toast(msg, type='info') {
+  const icons = { success:'fa-circle-check', error:'fa-circle-xmark', info:'fa-circle-info' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i><span>${esc(msg)}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(), 4000);
+}
+
+/* ── Tab, modal, sidebar ──────────────────────────────────── */
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='hpp') loadHPP();
+  if(name==='resep') loadResep();
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); }
+function checkMobile() {
+  const btn = document.getElementById('menu-toggle');
+  if(window.innerWidth<=768) { if(btn) btn.style.display='block'; }
+  else { if(btn) btn.style.display='none'; document.getElementById('sidebar').classList.remove('open'); }
+}
+
+/* ── Muat data ────────────────────────────────────────────── */
+async function muatSemua(){
+  bersihError();
+  await loadBahan();
+  await Promise.all([loadResep(), loadHPP()]);
+}
+async function loadBahan(){
+  try {
+    const d = await apiCall('getBahan');
+    bahanList = Array.isArray(d.bahan) ? d.bahan : [];
+    renderBahan();
+    segarkanDropdownBahan();
+    hitungEstimasiResep();
+  } catch(e) {
+    bahanList = [];
+    document.getElementById('bahan-tbody').innerHTML =
+      '<tr><td colspan="8" class="empty"><i class="fas fa-triangle-exclamation"></i><p>Gagal memuat bahan: '+esc(e.message)+'</p></td></tr>';
+    tampilError(e);
+  }
+}
+async function loadResep(){
+  try {
+    const d = await apiCall('getResep');
+    resepList = Array.isArray(d.resep) ? d.resep : [];
+    renderResep();
+    segarkanDaftarMenu();
+  } catch(e) {
+    resepList = [];
+    document.getElementById('resep-list').innerHTML =
+      '<div class="empty"><i class="fas fa-triangle-exclamation"></i><p>Gagal memuat resep: '+esc(e.message)+'</p></div>';
+    tampilError(e);
+  }
+}
+async function loadHPP(){
+  try {
+    const d = await apiCall('getHPP');
+    hppList = Array.isArray(d.menu) ? d.menu : [];
+    renderHPP();
+    segarkanDaftarMenu();
+  } catch(e) {
+    hppList = [];
+    document.getElementById('hpp-tbody').innerHTML =
+      '<tr><td colspan="6" class="empty"><i class="fas fa-triangle-exclamation"></i><p>Gagal memuat HPP: '+esc(e.message)+'</p></td></tr>';
+    tampilError(e);
+  }
+}
+function segarkanDaftarMenu(){
+  const nama = new Set();
+  resepList.forEach(r=>{ if(r.namaMenu) nama.add(String(r.namaMenu)); });
+  hppList.forEach(m=>{ if(m.namaMenu) nama.add(String(m.namaMenu)); });
+  document.getElementById('menu-list').innerHTML =
+    [...nama].sort().map(n=>'<option value="'+esc(n)+'"></option>').join('');
+}
+
+/* ── 1) BAHAN ─────────────────────────────────────────────── */
+function renderBahan(){
+  const q = (document.getElementById('search-bahan').value||'').trim().toLowerCase();
+  const rows = bahanList.filter(b=>!q || String(b.nama||'').toLowerCase().includes(q));
+  document.getElementById('bahan-count').textContent =
+    rows.length + ' dari ' + bahanList.length + ' bahan';
+  if(!rows.length){
+    document.getElementById('bahan-tbody').innerHTML =
+      '<tr><td colspan="8" class="empty"><i class="fas fa-wheat-awn"></i><p>'+
+      (bahanList.length ? 'Tidak ada bahan yang cocok dengan pencarian.' :
+        'Belum ada bahan. Klik “Tambah Bahan” untuk mulai — cth: Daging (kg → gram, konversi 1000), Kulit Tortilla (pack → lembar, konversi 20).')+
+      '</p></td></tr>';
+    return;
+  }
+  document.getElementById('bahan-tbody').innerHTML = rows.map(b=>{
+    const stok = Number(b.stok)||0;
+    const stokMin = Number(b.stokMinimum)||0;
+    const rendah = stok <= stokMin;
+    const aktif = isAktif(b.aktif);
+    return '<tr>'+
+      '<td><div style="font-weight:700">'+esc(b.nama||'—')+'</div>'+
+        (b.idBahan?'<div class="muted">'+esc(b.idBahan)+'</div>':'')+'</td>'+
+      '<td class="num">'+esc(b.satuanBeli||'—')+' → '+esc(b.satuanPakai||'—')+'</td>'+
+      '<td class="num">1 '+esc(b.satuanBeli||'')+' = '+fNum(b.konversi)+' '+esc(b.satuanPakai||'')+'</td>'+
+      '<td class="num">'+fRp(b.hargaBeli)+'<div class="muted">/ '+esc(b.satuanBeli||'')+'</div></td>'+
+      '<td class="num">'+fRp(hargaPerPakai(b))+'<div class="muted">/ '+esc(b.satuanPakai||'')+'</div></td>'+
+      '<td class="num '+(rendah?'stok-rendah':'')+'">'+fNum(stok)+' '+esc(b.satuanPakai||'')+
+        '<div class="muted">min. '+fNum(stokMin)+'</div>'+
+        (rendah?'<span class="badge badge-low"><i class="fas fa-triangle-exclamation"></i> Stok rendah</span>':'')+'</td>'+
+      '<td><span class="badge '+(aktif?'badge-active':'badge-hidden')+'">'+(aktif?'Aktif':'Nonaktif')+'</span></td>'+
+      '<td><div class="aksi">'+
+        '<button class="btn btn-ok btn-sm" data-id="'+esc(b.idBahan)+'" onclick="openKulakan(this.dataset.id)" title="Tambah stok kulakan"><i class="fas fa-cart-plus"></i> Kulakan</button>'+
+        '<button class="btn btn-secondary btn-sm btn-icon" data-id="'+esc(b.idBahan)+'" onclick="openBahanModal(this.dataset.id)" title="Edit"><i class="fas fa-pen"></i></button>'+
+        '<button class="btn btn-danger btn-sm btn-icon" data-id="'+esc(b.idBahan)+'" onclick="hapusBahan(this.dataset.id)" title="Hapus (nonaktifkan)"><i class="fas fa-trash"></i></button>'+
+      '</div></td>'+
+    '</tr>';
+  }).join('');
+}
+function openBahanModal(idBahan){
+  const b = idBahan ? cariBahan(idBahan) : null;
+  document.getElementById('modal-bahan-title').textContent = b ? 'Edit Bahan' : 'Tambah Bahan';
+  document.getElementById('b-id').value = b ? (b.idBahan||'') : '';
+  document.getElementById('b-nama').value = b ? (b.nama||'') : '';
+  document.getElementById('b-satuan-beli').value = b ? (b.satuanBeli||'') : '';
+  document.getElementById('b-satuan-pakai').value = b ? (b.satuanPakai||'') : '';
+  document.getElementById('b-konversi').value = b ? (b.konversi ?? '') : '';
+  document.getElementById('b-harga-beli').value = b ? (b.hargaBeli ?? '') : '';
+  document.getElementById('b-stok').value = b ? (b.stok ?? '') : '';
+  document.getElementById('b-stok-minimum').value = b ? (b.stokMinimum ?? '') : '';
+  document.getElementById('b-aktif').value = b && !isAktif(b.aktif) ? 'false' : 'true';
+  previewHargaPakai();
+  openModal('modal-bahan');
+}
+function previewHargaPakai(){
+  const konversi = Number(document.getElementById('b-konversi').value)||0;
+  const hargaBeli = Number(document.getElementById('b-harga-beli').value)||0;
+  const satuanBeli = document.getElementById('b-satuan-beli').value.trim()||'satuan beli';
+  const satuanPakai = document.getElementById('b-satuan-pakai').value.trim()||'satuan pakai';
+  const el = document.getElementById('b-preview');
+  el.textContent = konversi>0
+    ? 'Harga per satuan pakai: '+fRp(hargaBeli/konversi)+' / '+satuanPakai+
+      '  (dari '+fRp(hargaBeli)+' / '+satuanBeli+', konversi '+fNum(konversi)+')'
+    : 'Harga per satuan pakai: — (isi konversi dulu, cth: 1 kg = 1000 gram)';
+}
+async function saveBahan(){
+  const data = {
+    idBahan: document.getElementById('b-id').value.trim(),
+    nama: document.getElementById('b-nama').value.trim(),
+    satuanBeli: document.getElementById('b-satuan-beli').value.trim(),
+    satuanPakai: document.getElementById('b-satuan-pakai').value.trim(),
+    konversi: Number(document.getElementById('b-konversi').value)||0,
+    hargaBeli: Number(document.getElementById('b-harga-beli').value)||0,
+    stok: Number(document.getElementById('b-stok').value)||0,
+    stokMinimum: Number(document.getElementById('b-stok-minimum').value)||0,
+    aktif: document.getElementById('b-aktif').value==='true'
+  };
+  if(!data.nama) return tampilError(new Error('Nama bahan wajib diisi.'));
+  if(!data.satuanBeli || !data.satuanPakai) return tampilError(new Error('Satuan beli dan satuan pakai wajib diisi.'));
+  if(!(data.konversi>0)) return tampilError(new Error('Konversi harus lebih dari 0 (cth: 1 kg = 1000 gram, 1 pack kulit = 20 lembar).'));
+  if(data.hargaBeli<0 || data.stok<0 || data.stokMinimum<0) return tampilError(new Error('Harga beli, stok, dan stok minimum tidak boleh negatif.'));
+  const btn = document.getElementById('btn-save-bahan');
+  btn.disabled = true;
+  try {
+    bersihError();
+    await apiCall('saveBahan', { data: JSON.stringify(data) });
+    closeModal('modal-bahan');
+    toast('Bahan "'+data.nama+'" tersimpan.','success');
+    await loadBahan(); await loadHPP();
+  } catch(e) { tampilError(e); }
+  finally { btn.disabled = false; }
+}
+async function hapusBahan(idBahan){
+  const b = cariBahan(idBahan);
+  const nama = b ? b.nama : idBahan;
+  if(!confirm('Hapus bahan "'+nama+'"? Bahan akan dinonaktifkan (soft delete), resep lama tidak ikut terhapus.')) return;
+  try {
+    bersihError();
+    await apiCall('deleteBahan', { idBahan });
+    toast('Bahan "'+nama+'" dihapus (dinonaktifkan).','success');
+    await loadBahan(); await loadResep(); await loadHPP();
+  } catch(e) { tampilError(e); }
+}
+
+/* Tambah stok kulakan: stok += jumlah(satuan beli) × konversi, hargaBeli diperbarui. */
+function openKulakan(idBahan){
+  const b = cariBahan(idBahan);
+  if(!b) return tampilError(new Error('Bahan tidak ditemukan. Muat ulang halaman.'));
+  document.getElementById('k-id').value = b.idBahan||'';
+  document.getElementById('k-info').textContent =
+    b.nama+' — stok sekarang '+fNum(b.stok)+' '+(b.satuanPakai||'')+
+    ' · 1 '+(b.satuanBeli||'')+' = '+fNum(b.konversi)+' '+(b.satuanPakai||'')+
+    ' · harga beli tersimpan '+fRp(b.hargaBeli)+' / '+(b.satuanBeli||'');
+  document.getElementById('k-jumlah-hint').textContent =
+    'Dalam satuan beli ('+(b.satuanBeli||'')+'). Stok bertambah jumlah × konversi ('+fNum(b.konversi)+') '+(b.satuanPakai||'')+'.';
+  document.getElementById('k-jumlah').value = '';
+  document.getElementById('k-harga-beli').value = b.hargaBeli ?? '';
+  previewKulakan();
+  openModal('modal-kulakan');
+}
+function previewKulakan(){
+  const b = cariBahan(document.getElementById('k-id').value);
+  const el = document.getElementById('k-preview');
+  if(!b){ el.textContent='—'; return; }
+  const jumlah = Number(document.getElementById('k-jumlah').value)||0;
+  const tambah = jumlah * (Number(b.konversi)||0);
+  el.textContent = jumlah>0
+    ? 'Stok bertambah '+fNum(tambah)+' '+(b.satuanPakai||'')+' → total '+fNum((Number(b.stok)||0)+tambah)+' '+(b.satuanPakai||'')
+    : 'Isi jumlah kulakan untuk melihat tambahan stok.';
+}
+async function saveKulakan(){
+  const b = cariBahan(document.getElementById('k-id').value);
+  if(!b) return tampilError(new Error('Bahan tidak ditemukan. Muat ulang halaman.'));
+  const jumlah = Number(document.getElementById('k-jumlah').value)||0;
+  const hargaBeliBaru = Number(document.getElementById('k-harga-beli').value);
+  if(!(jumlah>0)) return tampilError(new Error('Jumlah kulakan harus lebih dari 0.'));
+  if(isNaN(hargaBeliBaru) || hargaBeliBaru<0) return tampilError(new Error('Harga beli terbaru tidak boleh negatif.'));
+  const data = {
+    idBahan: b.idBahan,
+    nama: b.nama,
+    satuanBeli: b.satuanBeli,
+    satuanPakai: b.satuanPakai,
+    konversi: Number(b.konversi)||0,
+    hargaBeli: hargaBeliBaru,
+    stok: (Number(b.stok)||0) + jumlah*(Number(b.konversi)||0),
+    stokMinimum: Number(b.stokMinimum)||0,
+    aktif: isAktif(b.aktif)
+  };
+  const btn = document.getElementById('btn-save-kulakan');
+  btn.disabled = true;
+  try {
+    bersihError();
+    await apiCall('saveBahan', { data: JSON.stringify(data) });
+    closeModal('modal-kulakan');
+    toast('Stok '+b.nama+' bertambah '+fNum(jumlah*data.konversi)+' '+(b.satuanPakai||'')+'.','success');
+    await loadBahan(); await loadHPP();
+  } catch(e) { tampilError(e); }
+  finally { btn.disabled = false; }
+}
+
+/* ── 2) RESEP ─────────────────────────────────────────────── */
+function opsiBahan(selectedId){
+  const aktif = bahanList.filter(b=>isAktif(b.aktif) || String(b.idBahan)===String(selectedId));
+  if(!aktif.length) return '<option value="">— belum ada bahan, tambah di tab Bahan —</option>';
+  return '<option value="">— pilih bahan —</option>' + aktif.map(b=>
+    '<option value="'+esc(b.idBahan)+'"'+(String(b.idBahan)===String(selectedId)?' selected':'')+'>'+
+    esc(b.nama)+' ('+esc(b.satuanPakai||'')+')</option>'
+  ).join('');
+}
+function segarkanDropdownBahan(){
+  document.querySelectorAll('.komponen-bahan').forEach(sel=>{
+    const nilai = sel.value;
+    sel.innerHTML = opsiBahan(nilai);
+    sel.value = nilai;
+  });
+}
+function tambahBarisKomponen(idBahan, takaran){
+  const wrap = document.getElementById('komponen-list');
+  const row = document.createElement('div');
+  row.className = 'komponen-row';
+  row.innerHTML =
+    '<div class="field"><label class="flabel">Bahan</label>'+
+      '<select class="finput komponen-bahan" onchange="hitungEstimasiResep()">'+opsiBahan(idBahan||'')+'</select></div>'+
+    '<div class="field"><label class="flabel">Takaran <span class="komponen-satuan muted"></span></label>'+
+      '<input type="number" class="komponen-takaran" placeholder="cth: 60" min="0" step="any" value="'+esc(takaran ?? '')+'" oninput="hitungEstimasiResep()"/></div>'+
+    '<div class="komponen-biaya">—</div>'+
+    '<button class="btn btn-danger btn-sm btn-icon" title="Hapus baris" onclick="hapusBarisKomponen(this)"><i class="fas fa-trash"></i></button>';
+  wrap.appendChild(row);
+  hitungEstimasiResep();
+}
+function hapusBarisKomponen(btn){
+  const row = btn.closest('.komponen-row');
+  if(row) row.remove();
+  if(!document.querySelectorAll('.komponen-row').length) tambahBarisKomponen();
+  hitungEstimasiResep();
+}
+function bacaKomponenForm(){
+  return [...document.querySelectorAll('.komponen-row')].map(row=>({
+    idBahan: row.querySelector('.komponen-bahan').value,
+    takaran: Number(row.querySelector('.komponen-takaran').value)||0
+  }));
+}
+function hitungEstimasiResep(){
+  let total = 0, adaHargaKosong = false;
+  document.querySelectorAll('.komponen-row').forEach(row=>{
+    const idBahan = row.querySelector('.komponen-bahan').value;
+    const takaran = Number(row.querySelector('.komponen-takaran').value)||0;
+    const b = cariBahan(idBahan);
+    const satuanEl = row.querySelector('.komponen-satuan');
+    const biayaEl = row.querySelector('.komponen-biaya');
+    if(satuanEl) satuanEl.textContent = b ? '('+(b.satuanPakai||'')+')' : '';
+    if(b && takaran>0){
+      const biaya = takaran * hargaPerPakai(b);
+      total += biaya;
+      if(!(hargaPerPakai(b)>0)) adaHargaKosong = true;
+      biayaEl.textContent = fRp(biaya);
+    } else {
+      biayaEl.textContent = '—';
+    }
+  });
+  const el = document.getElementById('resep-estimasi');
+  if(el) el.textContent = 'Estimasi biaya komponen per pcs: '+fRp(total)+
+    (adaHargaKosong ? ' — sebagian bahan belum ada harga beli, estimasi belum nyata.' : '');
+}
+function resetFormResep(){
+  document.getElementById('r-nama-menu').value = '';
+  document.getElementById('komponen-list').innerHTML = '';
+  tambahBarisKomponen();
+}
+function editResep(namaMenu){
+  const r = resepList.find(x=>String(x.namaMenu)===String(namaMenu));
+  if(!r) return tampilError(new Error('Resep "'+namaMenu+'" tidak ditemukan. Muat ulang halaman.'));
+  document.getElementById('r-nama-menu').value = r.namaMenu||'';
+  document.getElementById('komponen-list').innerHTML = '';
+  const komponen = Array.isArray(r.komponen) ? r.komponen : [];
+  if(komponen.length) komponen.forEach(k=>tambahBarisKomponen(k.idBahan, k.takaran));
+  else tambahBarisKomponen();
+  switchTab('resep', document.querySelectorAll('.tab-btn')[1]);
+  document.getElementById('r-nama-menu').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function saveResep(){
+  const namaMenu = document.getElementById('r-nama-menu').value.trim();
+  if(!namaMenu) return tampilError(new Error('Nama menu wajib diisi.'));
+  const komponen = bacaKomponenForm().filter(k=>k.idBahan || k.takaran>0);
+  if(!komponen.length) return tampilError(new Error('Resep minimal punya 1 komponen bahan.'));
+  if(komponen.some(k=>!k.idBahan)) return tampilError(new Error('Ada baris komponen yang bahannya belum dipilih.'));
+  if(komponen.some(k=>!(k.takaran>0))) return tampilError(new Error('Takaran setiap komponen harus lebih dari 0.'));
+  const ids = komponen.map(k=>String(k.idBahan));
+  if(new Set(ids).size !== ids.length) return tampilError(new Error('Bahan yang sama muncul lebih dari sekali — gabungkan takarannya dalam satu baris.'));
+  const btn = document.getElementById('btn-save-resep');
+  btn.disabled = true;
+  try {
+    bersihError();
+    await apiCall('saveResep', { namaMenu, komponen: JSON.stringify(komponen) });
+    toast('Resep "'+namaMenu+'" tersimpan.','success');
+    await loadResep(); await loadHPP();
+  } catch(e) { tampilError(e); }
+  finally { btn.disabled = false; }
+}
+function renderResep(){
+  document.getElementById('resep-count').textContent = resepList.length + ' menu punya resep';
+  const el = document.getElementById('resep-list');
+  if(!resepList.length){
+    el.innerHTML = '<div class="empty"><i class="fas fa-book-open"></i><p>Belum ada resep tersimpan. Susun resep pertama lewat form di atas — takarannya wajib ditimbang, bukan dikira-kira.</p></div>';
+    return;
+  }
+  el.innerHTML = resepList.map(r=>{
+    const komponen = Array.isArray(r.komponen) ? r.komponen : [];
+    const totalBiaya = komponen.reduce((s,k)=>s+(Number(k.biaya)||0),0);
+    const baris = komponen.length ? komponen.map(k=>
+      '• '+esc(k.namaBahan||k.idBahan||'—')+': '+fNum(k.takaran)+' '+esc(k.satuanPakai||'')+
+      ' <span class="muted">('+fRp(k.biaya)+')</span>'
+    ).join('<br/>') : '<span class="muted">Belum ada komponen.</span>';
+    return '<div class="resep-item">'+
+      '<div class="resep-head">'+
+        '<div class="resep-nama">'+esc(r.namaMenu||'—')+'</div>'+
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'+
+          '<span class="badge badge-active">Biaya '+fRp(totalBiaya)+' / pcs</span>'+
+          '<button class="btn btn-secondary btn-sm" data-menu="'+esc(r.namaMenu)+'" onclick="editResep(this.dataset.menu)"><i class="fas fa-pen"></i> Edit</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="resep-komponen">'+baris+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+/* ── 3) HPP & PROFIT ──────────────────────────────────────── */
+function renderHPP(){
+  document.getElementById('hpp-count').textContent = hppList.length + ' menu';
+  if(!hppList.length){
+    document.getElementById('hpp-tbody').innerHTML =
+      '<tr><td colspan="6" class="empty"><i class="fas fa-calculator"></i><p>Belum ada data HPP. Pastikan bahan + harga beli sudah diinput dan resep menu sudah disimpan.</p></td></tr>';
+    return;
+  }
+  document.getElementById('hpp-tbody').innerHTML = hppList.map(m=>{
+    const profit = Number(m.profit)||0;
+    const komponen = Array.isArray(m.komponen) ? m.komponen : [];
+    const ringkas = komponen.length ? komponen.map(k=>
+      esc(k.namaBahan||k.idBahan||'—')+' '+fNum(k.takaran)+' '+esc(k.satuanPakai||'')
+    ).join(' · ') : 'Resep belum ada';
+    const cukup = (m.cukupUntukPcs===null||m.cukupUntukPcs===undefined||m.cukupUntukPcs==='')
+      ? '—' : fNum(Math.floor(Number(m.cukupUntukPcs)||0))+' pcs';
+    return '<tr>'+
+      '<td><div style="font-weight:700">'+esc(m.namaMenu||'—')+'</div><div class="muted" style="overflow-wrap:anywhere">'+ringkas+'</div></td>'+
+      '<td class="num">'+fRp(m.hargaJual)+'</td>'+
+      '<td class="num" style="font-weight:700">'+fRp(m.hpp)+'</td>'+
+      '<td class="num" style="font-weight:800;color:'+(profit<0?'var(--err)':'var(--ok)')+'">'+fRp(profit)+'</td>'+
+      '<td class="num">'+fPct(m.marginPersen)+'</td>'+
+      '<td class="num">'+cukup+'</td>'+
+    '</tr>';
+  }).join('');
+}
+
+/* ── Init ─────────────────────────────────────────────────── */
+window.addEventListener('resize', checkMobile);
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ closeModal('modal-bahan'); closeModal('modal-kulakan'); }
+});
+document.getElementById('modal-bahan').addEventListener('click',e=>{if(e.target===document.getElementById('modal-bahan'))closeModal('modal-bahan');});
+document.getElementById('modal-kulakan').addEventListener('click',e=>{if(e.target===document.getElementById('modal-kulakan'))closeModal('modal-kulakan');});
+document.addEventListener('DOMContentLoaded', ()=>{
+  checkAuth();
+  checkMobile();
+  tambahBarisKomponen();
+  if(session) muatSemua();
+});
+</script>
+<style>
+/* Sidebar admin: scroll tuntas, footer tetap terlihat */
+.sidebar{height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.sidebar-footer{position:sticky;bottom:0;background:var(--surface,#fff);z-index:2}
+.sidebar-logo{object-fit:cover!important;padding:0!important;background:#FFF3E0!important}
+</style>
+<script>
+(function(){
+  try{
+    var s=JSON.parse(localStorage.getItem('kf_session')||'null'); if(!s)return;
+    var tampil=function(nama,username,role,cabang){
+      var n=document.getElementById('user-name'),r=document.getElementById('user-role')||document.querySelector('.user-info .role,.user-info .role-lbl'),a=document.getElementById('user-avatar');
+      if(n)n.textContent=nama||username||'Administrator';
+      if(r)r.textContent=[username?('@'+username):'',role||'',cabang?('Cabang: '+cabang):''].filter(Boolean).join(' · ')||'Admin';
+      if(a)a.textContent=(nama||username||'A')[0].toUpperCase();
+    };
+    tampil(s.nama,s.username,s.role,s.idCabang);
+    if(s.sessionToken)fetch('/api/proxy?action=verifySession&sessionToken='+encodeURIComponent(s.sessionToken)).then(function(x){return x.json()}).then(function(d){
+      if(!d.success||!d.user)return; var u=d.user;
+      fetch('/api/proxy?action=getCabang').then(function(x){return x.json()}).then(function(c){
+        var nm=u.idCabang||s.idCabang||''; var f=(c.cabang||[]).find(function(x){return String(x.idCabang)===String(nm)});
+        tampil(u.nama,u.username,u.role,f?f.namaCabang:nm);
+      }).catch(function(){tampil(u.nama,u.username,u.role,u.idCabang||s.idCabang)});
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
