@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Bahan &amp; Resep — The Kebab Factory</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <style>
     :root{
@@ -176,27 +176,40 @@
     .skeleton{height:18px;border-radius:6px;background:linear-gradient(90deg,var(--bg),var(--surface-hover),var(--bg));margin:8px 0;animation:sk 1.2s infinite}
     @keyframes sk{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}
 
-    /* Tabel bahan sempit <=1100px: semua kolom penting muat tanpa geser */
+    /* Tabel bahan sempit <=1100px: 7 kolom tampil utuh di 980px, tanpa sticky
+       (sticky Stok/Aksi sebelumnya menyembunyikan kolom Status) */
     @media(max-width:1100px){
-      .content{padding:18px}
-      thead th{padding:8px 7px;font-size:.62rem;letter-spacing:.3px;white-space:normal}
-      tbody td{padding:9px 7px;font-size:.76rem}
+      .content{padding:16px}
+      thead th{padding:8px 6px;font-size:.6rem;letter-spacing:.2px;white-space:normal;overflow-wrap:break-word}
+      tbody td{padding:9px 6px;font-size:.74rem;overflow-wrap:break-word}
+      #tab-bahan table{table-layout:fixed;width:100%}
       #tab-bahan th:nth-child(2),#tab-bahan td:nth-child(2){display:none}
-      #tab-bahan td:first-child{min-width:105px}
-      #tab-bahan th:nth-child(6),#tab-bahan td:nth-child(6){right:112px;min-width:82px}
-      #tab-bahan th:nth-child(8),#tab-bahan td:nth-child(8){min-width:112px;box-shadow:-6px 0 8px -6px rgba(0,0,0,.18)}
-      #tab-bahan .badge{padding:3px 6px;font-size:.66rem}
+      #tab-bahan th:nth-child(1){width:18%}
+      #tab-bahan th:nth-child(3){width:14%}
+      #tab-bahan th:nth-child(4){width:13%}
+      #tab-bahan th:nth-child(5){width:15%}
+      #tab-bahan th:nth-child(6){width:13%}
+      #tab-bahan th:nth-child(7){width:14%}
+      #tab-bahan th:nth-child(8){width:13%}
+      #tab-bahan td:first-child{min-width:0}
+      #tab-bahan th:nth-child(6),#tab-bahan td:nth-child(6),
+      #tab-bahan th:nth-child(8),#tab-bahan td:nth-child(8){position:static;right:auto;min-width:0;box-shadow:none}
+      #tab-bahan .num{white-space:normal}
+      #tab-bahan .badge{padding:3px 6px;font-size:.64rem;white-space:normal;text-align:center;line-height:1.35}
+      #tab-bahan .belum{white-space:normal}
+      #tab-bahan .aksi{gap:4px}
+      #tab-bahan .btn-icon{width:28px;height:28px}
       #tab-hpp td:first-child,#tab-hpp th:first-child{min-width:140px}
     }
   </style>
-<link rel="stylesheet" href="admin-sidebar.css?v=3"/>
+<link rel="stylesheet" href="admin-sidebar.css?v=4"/>
 </head>
 <body>
 
 <!-- Sidebar -->
 <div id="admin-sidebar"></div>
 <noscript><nav style="padding:16px"><a href="dashboard.html">Overview</a> · <a href="produk.html">Produk &amp; Varian</a> · <a href="bahan.html">Bahan &amp; Resep</a> · <a href="setting.html">Pengaturan</a></nav></noscript>
-<script src="admin-sidebar.js?v=3"></script>
+<script src="admin-sidebar.js?v=4"></script>
 
 <!-- Main -->
 <div class="main">

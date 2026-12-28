@@ -36,9 +36,12 @@
   try { identitasCache = JSON.parse(localStorage.getItem('kf_sidebar_identity') || 'null'); } catch (e) {}
   var cacheCocok = identitasCache && (!sesiLokal || !sesiLokal.username || !identitasCache.username ||
     String(identitasCache.username).toLowerCase() === String(sesiLokal.username).toLowerCase());
-  var namaAwal = (cacheCocok && identitasCache.nama) || (sesiLokal && (sesiLokal.nama || sesiLokal.username)) || 'Administrator';
-  var roleAwal = cacheCocok && identitasCache.roleText ? identitasCache.roleText :
-    (sesiLokal ? [sesiLokal.username ? ('@' + sesiLokal.username) : '', sesiLokal.role || '', sesiLokal.idCabang ? ('Cabang: ' + sesiLokal.idCabang) : ''].filter(Boolean).join(' \u00b7 ') : 'Admin');
+  var usernameAwal = sesiLokal && (sesiLokal.username || sesiLokal.userId);
+  var namaAwal = (sesiLokal && (sesiLokal.nama || usernameAwal)) || (cacheCocok && identitasCache.nama) || 'Administrator';
+  var roleAwal = sesiLokal ?
+    [usernameAwal ? ('@' + usernameAwal) : '', sesiLokal.role ? String(sesiLokal.role).toUpperCase() : '',
+     sesiLokal.idCabang ? ('Cabang: ' + sesiLokal.idCabang) : ''].filter(Boolean).join(' \u00b7 ') :
+    ((cacheCocok && identitasCache.roleText) || 'Admin');
   var escHtml = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var html = '<aside class="sidebar" id="sidebar">' +
     '<div class="sidebar-header">' +
@@ -49,7 +52,8 @@
       '<div class="user-avatar" id="user-avatar">' + escHtml(namaAwal[0].toUpperCase()) + '</div>' +
       '<div class="user-info"><div class="name" id="user-name">' + escHtml(namaAwal) + '</div>' +
       '<div class="role" id="user-role">' + escHtml(roleAwal || 'Admin') + '</div></div>' +
-    '</div>';
+    '</div>' +
+    '<nav class="sidebar-scroll" id="sidebar-scroll" aria-label="Menu admin">';
 
   MENU.forEach(function (item) {
     if (item.section) {
@@ -65,7 +69,7 @@
       '</a>';
   });
 
-  html += '<div class="sidebar-footer">' +
+  html += '</nav><div class="sidebar-footer">' +
     '<button class="btn-logout" id="btn-logout" type="button">' +
     '<i class="fas fa-right-from-bracket"></i> Keluar</button></div></aside>';
 
@@ -95,22 +99,11 @@
     });
   }
 
-  /* Item aktif terlihat tanpa menyembunyikan logo bila tidak perlu:
-     geser seminimal mungkin, hanya bila item di luar area terlihat. */
-  var sidebar = document.getElementById('sidebar');
-  var aktif = sidebar.querySelector('.nav-item.active');
+  /* Item aktif terlihat: scroll hanya di dalam area menu (.sidebar-scroll),
+     footer Keluar berada di luar area scroll sehingga tidak menimpa item. */
+  var aktif = document.querySelector('#sidebar-scroll .nav-item.active');
   var pastikanAktifTerlihat = function () {
-    if (!aktif) return;
-    var footer = sidebar.querySelector('.sidebar-footer');
-    var tinggiFooter = footer ? footer.offsetHeight : 0;
-    var rectSidebar = sidebar.getBoundingClientRect();
-    var rectAktif = aktif.getBoundingClientRect();
-    var batasBawah = rectSidebar.bottom - tinggiFooter - 8;
-    if (rectAktif.bottom > batasBawah) {
-      sidebar.scrollTop += rectAktif.bottom - batasBawah;
-    } else if (rectAktif.top < rectSidebar.top + 8) {
-      sidebar.scrollTop -= (rectSidebar.top + 8) - rectAktif.top;
-    }
+    if (aktif) aktif.scrollIntoView({ block: 'nearest' });
   };
   pastikanAktifTerlihat();
   requestAnimationFrame(pastikanAktifTerlihat);
@@ -125,7 +118,8 @@
           r = document.getElementById('user-role'),
           a = document.getElementById('user-avatar');
       if (n) n.textContent = nama || username || 'Administrator';
-      if (r) r.textContent = [username ? ('@' + username) : '', role || '',
+      username = username || (s && s.userId) || '';
+      if (r) r.textContent = [username ? ('@' + username) : '', role ? String(role).toUpperCase() : '',
         cabang ? ('Cabang: ' + cabang) : ''].filter(Boolean).join(' · ') || 'Admin';
       if (a) a.textContent = (nama || username || 'A')[0].toUpperCase();
       try {
@@ -135,7 +129,7 @@
         }));
       } catch (e) {}
     };
-    if (!cacheCocok) tampil(s.nama, s.username, s.role, s.idCabang);
+    tampil(s.nama, s.username || s.userId, s.role, s.idCabang);
     if (s.sessionToken) {
       fetch('/api/proxy?action=verifySession&sessionToken=' + encodeURIComponent(s.sessionToken))
         .then(function (x) { return x.json(); })
