@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
   <title>The Kebab Factory POS</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="manifest" href="./manifest-kasir.json?v=2">
   <meta name="theme-color" content="#FF6B00">
@@ -515,6 +515,7 @@ window.addEventListener('load',function(){setTimeout(function(){var w=document.g
             <option value="all">Semua</option>
           </select>
         </div>
+        <div id="recoveryTrxArea"></div>
         <div id="historyList"></div>
       </div>
     </div>
@@ -713,7 +714,8 @@ async function kirimUlangAntreanOrder(){
   for(const item of q){
     try{
       const res=await apiPost('newOrderKasir',{data:JSON.stringify(item.data)});
-      if(!(res&&res.success)) sisa.push(item);
+      if(res&&res.success){ try{ const txs=JSON.parse(localStorage.getItem('kf_transactions')||'[]'); const t=txs.find(x=>x.orderId===item.lokalOrderId); if(t){t.synced=true; if(res.orderId)t.serverOrderId=res.orderId; localStorage.setItem('kf_transactions',JSON.stringify(txs)); if(typeof transactions!=='undefined'){const lt=transactions.find(x=>x.orderId===item.lokalOrderId); if(lt){lt.synced=true;lt.serverOrderId=t.serverOrderId;}}}}catch(e){} }
+      else sisa.push(item);
     }catch(e){ sisa.push(item); }
   }
   simpanAntreanOrder(sisa);
@@ -1014,7 +1016,7 @@ function displayOnlineOrders() {
 window.processOnlineOrder=function(orderId){
   const o=onlineOrders.find(x=>x.orderId===orderId); if(!o) return;
   const tot=parseRupiah(o.total);
-  const tx={orderId:o.orderId,date:formatDate(),time:formatTime(),items:[{name:o.items||'Online',qty:1,price:tot}],total:tot,payMethod:'online',customerName:o.nama};
+  const tx={orderId:o.orderId,date:formatDate(),time:formatTime(),items:[{name:o.items||'Online',qty:1,price:tot}],total:tot,payMethod:'online',customerName:o.nama,synced:true,serverOrderId:o.orderId};
   transactions.unshift(tx); localStorage.setItem('kf_transactions',JSON.stringify(transactions));
   printThermalReceipt(tx,o.nama,o.noWA);
   displayOnlineOrders();
@@ -1140,6 +1142,7 @@ async function confirmPayment(){
     else pesanGagal = (res && res.error) || 'Server menolak pesanan.';
   }catch(e){ pesanGagal = 'Tidak ada koneksi ke server.'; }
 
+  tx.synced=terkirim;
   transactions.unshift(tx); localStorage.setItem('kf_transactions',JSON.stringify(transactions));
   cart=[]; updateCartUI(); refreshDashboardData(); document.getElementById('paymentModal').classList.remove('active');
   btn.disabled=false;
@@ -1153,7 +1156,52 @@ async function confirmPayment(){
   printThermalReceipt(tx,cName,cWA); closeCartDrawer();
 }
 
+
+// ── Pemulihan transaksi lokal lama yang belum masuk server ──
+// Tx sebelum fitur synced tidak punya flag; yang tanggalnya sebelum hari ini
+// dan synced!==true dianggap belum masuk (kasus sesi expired 27/12/2026).
+let recoveryRunning=false;
+function trxBelumMasukServer(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  return transactions.filter(tx=>tx && tx.synced!==true && tx.payMethod!=='online' && parseIdDate(tx.date||'')<today);
+}
+function renderRecoveryButton(){
+  const area=document.getElementById('recoveryTrxArea'); if(!area) return;
+  const list=trxBelumMasukServer();
+  if(!list.length){ area.innerHTML=''; return; }
+  area.innerHTML='<button id="recoveryTrxBtn" onclick="kirimUlangTrxLama()" style="width:100%;padding:13px;border:none;border-radius:14px;background:#B45309;color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;margin-bottom:14px;box-shadow:0 3px 10px rgba(180,83,9,.35);">Kirim Ulang Trx Belum Masuk Server ('+list.length+')</button>';
+}
+window.kirimUlangTrxLama=async function(){
+  if(recoveryRunning) return;
+  const list=trxBelumMasukServer(); if(!list.length) return;
+  const total=list.reduce((s,t)=>s+(t.total||0),0);
+  if(!confirm('Kirim ulang '+list.length+' transaksi lama ke server?\nTotal: '+fmtR(total)+'\n\nPastikan transaksi ini memang belum ada di Sheet/dashboard agar tidak dobel.')) return;
+  recoveryRunning=true;
+  const btn=document.getElementById('recoveryTrxBtn'); if(btn){btn.disabled=true;btn.textContent='Mengirim... jangan tutup halaman';}
+  let sukses=0,gagal=0,berhentiSesi=false;
+  for(const tx of list){
+    const itemsStr=(tx.items||[]).map(i=>`${i.name}(${i.varianLabel||'-'})x${i.qty||1}`).join(', ')||'Kebab';
+    const orderData={nama:tx.customerName||'Customer Kasir',noWA:tx.customerWA||'',pengiriman:'Ambil di Tempat',alamat:'-',ongkir:'Gratis',pembayaran:tx.payMethod==='qris'?'QRIS':'Cash',items:itemsStr,total:fmtR(tx.total),catatan:'Pemulihan transaksi kasir '+tx.date+' '+(tx.time||'')+' ('+tx.orderId+') yang belum masuk server'};
+    if(session?.idCabang) orderData.idCabang=session.idCabang;
+    try{
+      const res=await apiPost('newOrderKasir',{data:JSON.stringify(orderData)});
+      if(res&&res.success){ tx.synced=true; if(res.orderId) tx.serverOrderId=res.orderId; sukses++; }
+      else{
+        gagal++;
+        if(/sesi|expired|login/i.test((res&&res.error)||'')){ berhentiSesi=true; break; }
+      }
+    }catch(e){ gagal++; }
+    localStorage.setItem('kf_transactions',JSON.stringify(transactions));
+  }
+  localStorage.setItem('kf_transactions',JSON.stringify(transactions));
+  recoveryRunning=false;
+  renderRecoveryButton(); showHistory(); updateReports();
+  alert('Pemulihan selesai.\nBerhasil terkirim: '+sukses+'\nGagal: '+gagal+(berhentiSesi?'\n\nSesi kedaluwarsa, proses dihentikan. Login ulang lalu ulangi untuk sisanya.':''));
+  if(berhentiSesi) redirectLogin();
+};
+
 function showHistory(){
+  renderRecoveryButton();
   const el=document.getElementById('historyList'); const filteredTxs = getFilteredTransactions();
   if(!filteredTxs.length){el.innerHTML='<div style="text-align:center;padding:40px;">Belum ada transaksi</div>';return;}
   el.innerHTML=filteredTxs.map((tx)=>{
