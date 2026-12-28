@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
   <title>The Kebab Factory POS</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="manifest" href="./manifest-kasir.json?v=2">
   <meta name="theme-color" content="#FF6B00">
@@ -509,13 +509,13 @@ window.addEventListener('load',function(){setTimeout(function(){var w=document.g
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
           <h2 style="font-weight:800;font-size:1.1rem;">Riwayat Transaksi</h2>
           <select id="historyFilter" class="filter-select" onchange="applyFilter(this.value)">
-            <option value="today">Hari Ini</option>
+            <option value="today">Hari Ini</option><option value="yesterday">Kemarin</option>
             <option value="weekly">Minggu Ini</option>
             <option value="monthly">Bulan Ini</option>
-            <option value="all">Semua</option>
+            <option value="all">Semua</option><option value="custom">Tanggal Tertentu</option>
           </select>
         </div>
-        <div id="recoveryTrxArea"></div>
+        <div id="historyRange" style="display:none;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><label style="font-size:.8rem">Dari <input type="date" id="filterFrom" class="filter-select" onchange="applyCustomRange()"></label><label style="font-size:.8rem">Sampai <input type="date" id="filterTo" class="filter-select" onchange="applyCustomRange()"></label></div><div id="recoveryTrxArea"></div>
         <div id="historyList"></div>
       </div>
     </div>
@@ -525,13 +525,13 @@ window.addEventListener('load',function(){setTimeout(function(){var w=document.g
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 style="font-weight:800;font-size:1.1rem;">Ringkasan</h2>
           <select id="reportsFilter" class="filter-select" onchange="applyFilter(this.value)">
-            <option value="today">Hari Ini</option>
+            <option value="today">Hari Ini</option><option value="yesterday">Kemarin</option>
             <option value="weekly">Minggu Ini</option>
             <option value="monthly">Bulan Ini</option>
-            <option value="all">Semua</option>
+            <option value="all">Semua</option><option value="custom">Tanggal Tertentu</option>
           </select>
         </div>
-        <div id="reportsContent"></div>
+        <div id="reportsRange" style="display:none;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><label style="font-size:.8rem">Dari <input type="date" id="filterFromR" class="filter-select" onchange="applyCustomRange()"></label><label style="font-size:.8rem">Sampai <input type="date" id="filterToR" class="filter-select" onchange="applyCustomRange()"></label></div><div id="reportsContent"></div>
       </div>
     </div>
 
@@ -957,30 +957,54 @@ function formatDate(){return new Date().toLocaleDateString('id-ID');}
 function formatTime(){return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}
 
 window.reprintReceipt=function(idx){const tx=transactions[idx];if(tx)printThermalReceipt(tx,tx.customerName||'',tx.customerWA||'');};
-window.deleteTransaction=function(idx){
-  if(confirm('Hapus transaksi ini?')){
-    transactions.splice(idx,1); localStorage.setItem('kf_transactions',JSON.stringify(transactions));
-    showHistory();updateReports();showToast('Transaksi dihapus');
+window.deleteTransaction=async function(idx){
+  const tx=transactions[idx]; if(!tx) return;
+  if(!confirm('Hapus transaksi '+tx.orderId+'? Tindakan ini butuh izin admin.')) return;
+  let adminUsername='', adminPassword='';
+  if(session?.role!=='admin'){
+    adminUsername=(prompt('Izin admin: masukkan username admin')||'').trim();
+    if(!adminUsername) return;
+    adminPassword=prompt('Izin admin: masukkan password admin')||'';
+    if(!adminPassword) return;
   }
+  try{
+    const res=await apiPost('verifyAdminApproval',{adminUsername,adminPassword,purpose:'deleteLocalTx',orderId:tx.orderId});
+    if(!res||!res.success){ alert('Izin admin ditolak: '+((res&&res.error)||'verifikasi gagal')); return; }
+  }catch(e){ alert('Tidak bisa verifikasi izin admin (offline/server). Transaksi tidak dihapus.'); return; }
+  transactions.splice(idx,1); localStorage.setItem('kf_transactions',JSON.stringify(transactions));
+  showHistory();updateReports();showToast('Transaksi dihapus dengan izin admin');
 };
 function parseIdDate(dateStr) { const parts = dateStr.split('/'); return parts.length === 3 ? new Date(parts[2], parts[1]-1, parts[0]) : new Date(); }
 
 function getFilteredTransactions() {
   const now = new Date(); const todayStr = formatDate();
+  const yest = new Date(now); yest.setDate(now.getDate()-1);
+  const yestStr = yest.toLocaleDateString('id-ID');
+  const fromEl=document.getElementById('filterFrom'), toEl=document.getElementById('filterTo');
+  const from = fromEl&&fromEl.value ? new Date(fromEl.value+'T00:00:00') : null;
+  const to = toEl&&toEl.value ? new Date(toEl.value+'T23:59:59') : null;
   return transactions.filter(tx => {
     if (activeFilter === 'all') return true;
     if (activeFilter === 'today') return tx.date === todayStr;
-    const txDate = parseIdDate(tx.date);
-    if (activeFilter === 'weekly') { return Math.ceil(Math.abs(now - txDate) / (1000 * 60 * 60 * 24)) <= 7; }
+    if (activeFilter === 'yesterday') return tx.date === yestStr;
+    const txDate = parseIdDate(tx.date||'');
+    if (activeFilter === 'custom') { if(from&&txDate<from) return false; if(to&&txDate>to) return false; return true; }
+    if (activeFilter === 'weekly') { const d=(now-txDate)/86400000; return d>=-1 && d<=7; }
     if (activeFilter === 'monthly') { return txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear(); }
     return true;
   });
 }
+window.applyCustomRange=function(){
+  const f=document.getElementById('filterFrom'),t=document.getElementById('filterTo'),fr=document.getElementById('filterFromR'),tr=document.getElementById('filterToR');
+  if(fr&&f)fr.value=f.value; if(tr&&t)tr.value=t.value;
+  if(activeFilter!=='custom') applyFilter('custom'); else refreshDashboardData();
+};
 
 window.applyFilter = function(val) {
   activeFilter = val;
   document.getElementById('historyFilter').value = val;
   document.getElementById('reportsFilter').value = val;
+  const show=val==='custom'; ['historyRange','reportsRange'].forEach(id=>{const e=document.getElementById(id); if(e)e.style.display=show?'flex':'none';});
   refreshDashboardData();
 };
 
