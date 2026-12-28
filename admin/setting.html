@@ -167,33 +167,13 @@
     @media(max-width:900px){.content{flex-direction:column;}.settings-nav{width:100%;display:flex;overflow-x:auto;gap:6px;}.settings-nav-item{white-space:nowrap;margin-bottom:0;}.form-grid{grid-template-columns:1fr;}}
     @media(max-width:768px){.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.main{margin-left:0;}.content{padding:16px;}.apikey-input-wrap{min-width:100%;}.apikey-row{flex-direction:column;align-items:flex-start;}}
   </style>
+<link rel="stylesheet" href="admin-sidebar.css?v=1"/>
 </head>
 <body>
 
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-header">
-    <img src="../kebab-bot.png" alt="Mas Aladin" class="sidebar-logo"/>
-    <div class="sidebar-brand"><h2>The Kebab Factory</h2><p>Admin Panel</p></div>
-  </div>
-  <div class="sidebar-user">
-    <div class="user-avatar" id="user-avatar">A</div>
-    <div class="user-info"><div class="name" id="user-name">Administrator</div><div class="role-lbl">Admin</div></div>
-  </div>
-  <div class="nav-section">Utama</div>
-  <a class="nav-item" href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a>
-  <a class="nav-item" href="dashboard.html"><i class="fas fa-receipt"></i> Semua Order</a>
-  <div class="nav-section">Kelola</div>
-  <a class="nav-item" href="produk.html"><i class="fas fa-boxes-stacked"></i> Produk & Varian</a>
-  <a class="nav-item" href="promo.html"><i class="fas fa-tag"></i> Promo</a>
-  <a class="nav-item" href="cabang.html"><i class="fas fa-code-branch"></i> Cabang</a>
-  <a class="nav-item" href="user.html"><i class="fas fa-users"></i> User & Akses</a>
-  <a class="nav-item" href="konten.html"><i class="fas fa-photo-film"></i> Konten Web</a>
-  <a class="nav-item active" href="setting.html"><i class="fas fa-sliders"></i> Pengaturan</a>
-  <a class="nav-item" href="ai-assistant.html"><i class="fas fa-robot"></i> AI Assistant</a>
-  <div class="sidebar-footer">
-    <button class="btn-logout" onclick="doLogout()"><i class="fas fa-right-from-bracket"></i> Keluar</button>
-  </div>
-</aside>
+<div id="admin-sidebar"></div>
+<noscript><nav style="padding:16px"><a href="dashboard.html">Overview</a> · <a href="produk.html">Produk &amp; Varian</a> · <a href="bahan.html">Bahan &amp; Resep</a> · <a href="setting.html">Pengaturan</a></nav></noscript>
+<script src="admin-sidebar.js?v=1"></script>
 
 <div class="main">
   <div class="topbar">
@@ -600,8 +580,6 @@ function checkAuth() {
     if (!raw) return redirect();
     session = JSON.parse(raw);
     if (!session?.sessionToken || session.role !== 'admin') return redirect();
-    document.getElementById('user-avatar').textContent = (session.nama||'A')[0].toUpperCase();
-    document.getElementById('user-name').textContent   = session.nama||'Admin';
   } catch(e) { redirect(); }
 }
 function redirect(){localStorage.removeItem('kf_session');window.location.href='../login.html';}
@@ -971,33 +949,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   initCSSEditor();
   loadSettings();
 });
-</script>
-<style>
-/* Sidebar admin: scroll tuntas, footer tetap terlihat */
-.sidebar{height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.sidebar-footer{position:sticky;bottom:0;background:var(--surface,#fff);z-index:2}
-.sidebar-logo{object-fit:cover!important;padding:0!important;background:#FFF3E0!important}
-</style>
-<script>
-(function(){
-  try{
-    var s=JSON.parse(localStorage.getItem('kf_session')||'null'); if(!s)return;
-    var tampil=function(nama,username,role,cabang){
-      var n=document.getElementById('user-name'),r=document.getElementById('user-role')||document.querySelector('.user-info .role,.user-info .role-lbl'),a=document.getElementById('user-avatar');
-      if(n)n.textContent=nama||username||'Administrator';
-      if(r)r.textContent=[username?('@'+username):'',role||'',cabang?('Cabang: '+cabang):''].filter(Boolean).join(' · ')||'Admin';
-      if(a)a.textContent=(nama||username||'A')[0].toUpperCase();
-    };
-    tampil(s.nama,s.username,s.role,s.idCabang);
-    if(s.sessionToken)fetch('/api/proxy?action=verifySession&sessionToken='+encodeURIComponent(s.sessionToken)).then(function(x){return x.json()}).then(function(d){
-      if(!d.success||!d.user)return; var u=d.user;
-      fetch('/api/proxy?action=getCabang').then(function(x){return x.json()}).then(function(c){
-        var nm=u.idCabang||s.idCabang||''; var f=(c.cabang||[]).find(function(x){return String(x.idCabang)===String(nm)});
-        tampil(u.nama,u.username,u.role,f?f.namaCabang:nm);
-      }).catch(function(){tampil(u.nama,u.username,u.role,u.idCabang||s.idCabang)});
-    }).catch(function(){});
-  }catch(e){}
-})();
 </script>
 </body>
 </html>
