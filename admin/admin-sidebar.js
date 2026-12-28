@@ -30,15 +30,20 @@
     return item.href === file;
   }
 
+  var sesiLokal = null;
+  try { sesiLokal = JSON.parse(localStorage.getItem('kf_session') || 'null'); } catch (e) {}
+  var namaAwal = (sesiLokal && (sesiLokal.nama || sesiLokal.username)) || 'Administrator';
+  var roleAwal = sesiLokal ? [sesiLokal.username ? ('@' + sesiLokal.username) : '', sesiLokal.role || '', sesiLokal.idCabang ? ('Cabang: ' + sesiLokal.idCabang) : ''].filter(Boolean).join(' \u00b7 ') : 'Admin';
+  var escHtml = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var html = '<aside class="sidebar" id="sidebar">' +
     '<div class="sidebar-header">' +
       '<img src="../kebab-bot.png" alt="Mas Aladin" class="sidebar-logo"/>' +
       '<div class="sidebar-brand"><h2>The Kebab Factory</h2><p>Management System</p></div>' +
     '</div>' +
     '<div class="sidebar-user">' +
-      '<div class="user-avatar" id="user-avatar">A</div>' +
-      '<div class="user-info"><div class="name" id="user-name">Administrator</div>' +
-      '<div class="role" id="user-role">Admin</div></div>' +
+      '<div class="user-avatar" id="user-avatar">' + escHtml(namaAwal[0].toUpperCase()) + '</div>' +
+      '<div class="user-info"><div class="name" id="user-name">' + escHtml(namaAwal) + '</div>' +
+      '<div class="role" id="user-role">' + escHtml(roleAwal || 'Admin') + '</div></div>' +
     '</div>';
 
   MENU.forEach(function (item) {
