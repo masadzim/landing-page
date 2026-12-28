@@ -119,6 +119,116 @@
   requestAnimationFrame(pastikanAktifTerlihat);
   window.addEventListener('load', pastikanAktifTerlihat);
 
+
+  /* ── Swipe sidebar (mobile): geser kanan dari tepi kiri membuka,
+     geser kiri menutup, drag mengikuti jari + overlay mengikuti.
+     Hanya gerakan horizontal dominan yang diambil alih; scroll
+     vertikal konten/menu tidak diganggu. Hamburger tetap bekerja
+     (overlay disinkronkan dari class .open). Desktop tidak berubah. */
+  var sidebarEl = document.getElementById('sidebar');
+  var overlayEl = document.createElement('div');
+  overlayEl.className = 'sidebar-overlay';
+  overlayEl.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(overlayEl);
+
+  function sinkronOverlay() {
+    overlayEl.classList.toggle('tampil',
+      window.innerWidth <= 768 && sidebarEl.classList.contains('open'));
+  }
+  overlayEl.addEventListener('click', function () {
+    sidebarEl.classList.remove('open');
+  });
+  if (window.MutationObserver) {
+    new MutationObserver(sinkronOverlay)
+      .observe(sidebarEl, { attributes: true, attributeFilter: ['class'] });
+  }
+  window.addEventListener('resize', sinkronOverlay);
+  sinkronOverlay();
+
+  /* Keputusan akhir gesture, dipisah agar mudah diuji:
+     flick cepat menang; selain itu threshold 60px / posisi separuh. */
+  function keputusanSwipe(dx, dy, lebar, terbuka, durasiMs) {
+    if (Math.abs(dy) > Math.abs(dx)) return terbuka; /* vertikal: jangan ubah */
+    var kecepatan = durasiMs > 0 ? dx / durasiMs : 0;
+    if (kecepatan > 0.35) return true;
+    if (kecepatan < -0.35) return false;
+    if (!terbuka) return dx > 60 || dx > lebar / 2;
+    return !(dx < -60 || dx < -lebar / 2);
+  }
+  window.kfKeputusanSwipe = keputusanSwipe;
+
+  var geser = null;
+  document.addEventListener('touchstart', function (e) {
+    if (window.innerWidth > 768 || e.touches.length !== 1) { geser = null; return; }
+    var t = e.touches[0];
+    var terbuka = sidebarEl.classList.contains('open');
+    /* Tertutup: hanya mulai dari tepi kiri 24px agar tidak merebut
+       swipe horizontal konten (tabel, carousel, dsb). */
+    if (!terbuka && t.clientX > 24) { geser = null; return; }
+    geser = {
+      x0: t.clientX, y0: t.clientY, dx: 0, dy: 0,
+      terbuka: terbuka, terkunci: false, batal: false,
+      mulai: Date.now(), lebar: sidebarEl.offsetWidth || 260
+    };
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    if (!geser || e.touches.length !== 1) return;
+    var t = e.touches[0];
+    geser.dx = t.clientX - geser.x0;
+    geser.dy = t.clientY - geser.y0;
+    if (!geser.terkunci && !geser.batal) {
+      if (Math.abs(geser.dy) > 10 && Math.abs(geser.dy) >= Math.abs(geser.dx)) {
+        geser.batal = true; /* scroll vertikal menang */
+        return;
+      }
+      if (Math.abs(geser.dx) > 8 && Math.abs(geser.dx) > Math.abs(geser.dy)) {
+        geser.terkunci = true;
+        sidebarEl.classList.add('sedang-geser');
+        overlayEl.classList.add('sedang-geser');
+      } else {
+        return;
+      }
+    }
+    if (geser.batal || !geser.terkunci) return;
+    e.preventDefault(); /* horizontal dominan: jangan ikut scroll */
+    var dasar = geser.terbuka ? 0 : -geser.lebar;
+    var posisi = Math.max(-geser.lebar, Math.min(0, dasar + geser.dx));
+    sidebarEl.style.transform = 'translateX(' + posisi + 'px)';
+    var rasio = 1 + posisi / geser.lebar;
+    overlayEl.style.opacity = String(rasio);
+    overlayEl.style.pointerEvents = rasio > 0.02 ? 'auto' : 'none';
+    overlayEl.classList.toggle('tampil', rasio > 0.02);
+  }, { passive: false });
+
+  function akhiriGeser() {
+    if (!geser) return;
+    var g = geser;
+    geser = null;
+    if (!g.terkunci) return;
+    var buka = keputusanSwipe(g.dx, g.dy, g.lebar, g.terbuka, Date.now() - g.mulai);
+    sidebarEl.classList.remove('sedang-geser');
+    overlayEl.classList.remove('sedang-geser');
+    sidebarEl.style.transform = '';
+    overlayEl.style.opacity = '';
+    overlayEl.style.pointerEvents = '';
+    sidebarEl.classList.toggle('open', buka);
+    sinkronOverlay();
+    /* Drag yang berakhir di atas item menu tidak boleh ikut mengkliknya. */
+    if (Math.abs(g.dx) > 10) {
+      var tahanKlik = function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        document.removeEventListener('click', tahanKlik, true);
+      };
+      document.addEventListener('click', tahanKlik, true);
+      setTimeout(function () {
+        document.removeEventListener('click', tahanKlik, true);
+      }, 350);
+    }
+  }
+  document.addEventListener('touchend', akhiriGeser, { passive: true });
+  document.addEventListener('touchcancel', akhiriGeser, { passive: true });
+
   /* Identitas user: satu format di semua halaman. */
   try {
     var s = JSON.parse(localStorage.getItem('kf_session') || 'null');

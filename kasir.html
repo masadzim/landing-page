@@ -303,8 +303,13 @@
         position:fixed; left:0; top:0; bottom:0;
         transform:translateX(-110%); z-index:600; width:260px;
         box-shadow:4px 0 20px rgba(0,0,0,.15);
+        touch-action:pan-y; will-change:transform;
       }
       .sidebar.open { transform:translateX(0); }
+      .sidebar.sedang-geser { transition:none; }
+      #sidebarOverlay { display:block; visibility:hidden; opacity:0; pointer-events:none; transition:opacity .3s, visibility .3s; touch-action:pan-y; }
+      #sidebarOverlay.open { visibility:visible; opacity:1; pointer-events:auto; }
+      #sidebarOverlay.sedang-geser { transition:none; }
       .order-panel { display:none !important; }
       .bottom-nav { display:block; }
       .main-content { padding-bottom:calc(60px + env(safe-area-inset-bottom)); }
@@ -1283,8 +1288,85 @@ document.getElementById('qrisMethod').onclick=()=>{document.getElementById('cash
 
 document.querySelectorAll('.view-toggle .view-btn').forEach(btn=>{ btn.addEventListener('click',function(){ document.querySelectorAll('.view-toggle .view-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); currentView=this.dataset.view; renderProducts(); }); });
 
-window.toggleMobileSidebar=()=>{document.getElementById('sidebar').classList.toggle('open');};
-window.closeMobileSidebar=()=>{document.getElementById('sidebar').classList.remove('open');};
+window.toggleMobileSidebar=()=>{
+  const buka=document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open',buka);
+};
+window.closeMobileSidebar=()=>{
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+};
+
+/* ── Swipe sidebar kasir (mobile): geser kanan dari tepi kiri membuka,
+   geser kiri menutup, drag mengikuti jari + overlay mengikuti.
+   Hanya gerakan horizontal dominan; scroll vertikal tidak diganggu.
+   Hamburger tetap bekerja. Desktop (>767px) tidak berubah. ── */
+(function(){
+  const sidebarEl=document.getElementById('sidebar');
+  const overlayEl=document.getElementById('sidebarOverlay');
+  if(!sidebarEl||!overlayEl) return;
+  function keputusanSwipe(dx,dy,lebar,terbuka,durasiMs){
+    if(Math.abs(dy)>Math.abs(dx)) return terbuka;
+    const kecepatan=durasiMs>0?dx/durasiMs:0;
+    if(kecepatan>0.35) return true;
+    if(kecepatan<-0.35) return false;
+    if(!terbuka) return dx>60||dx>lebar/2;
+    return !(dx<-60||dx<-lebar/2);
+  }
+  window.kfKeputusanSwipe=keputusanSwipe;
+  let geser=null;
+  document.addEventListener('touchstart',e=>{
+    if(window.innerWidth>767||e.touches.length!==1){geser=null;return;}
+    const t=e.touches[0];
+    const terbuka=sidebarEl.classList.contains('open');
+    if(!terbuka&&t.clientX>24){geser=null;return;}
+    geser={x0:t.clientX,y0:t.clientY,dx:0,dy:0,terbuka,terkunci:false,batal:false,
+      mulai:Date.now(),lebar:sidebarEl.offsetWidth||260};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!geser||e.touches.length!==1) return;
+    const t=e.touches[0];
+    geser.dx=t.clientX-geser.x0; geser.dy=t.clientY-geser.y0;
+    if(!geser.terkunci&&!geser.batal){
+      if(Math.abs(geser.dy)>10&&Math.abs(geser.dy)>=Math.abs(geser.dx)){geser.batal=true;return;}
+      if(Math.abs(geser.dx)>8&&Math.abs(geser.dx)>Math.abs(geser.dy)){
+        geser.terkunci=true;
+        sidebarEl.classList.add('sedang-geser');
+        overlayEl.classList.add('sedang-geser');
+      } else return;
+    }
+    if(geser.batal||!geser.terkunci) return;
+    e.preventDefault();
+    const dasar=geser.terbuka?0:-geser.lebar;
+    const posisi=Math.max(-geser.lebar,Math.min(0,dasar+geser.dx));
+    sidebarEl.style.transform='translateX('+posisi+'px)';
+    const rasio=1+posisi/geser.lebar;
+    overlayEl.style.visibility=rasio>0.02?'visible':'hidden';
+    overlayEl.style.opacity=String(rasio);
+    overlayEl.style.pointerEvents=rasio>0.02?'auto':'none';
+    overlayEl.classList.toggle('open',rasio>0.02);
+  },{passive:false});
+  function akhiriGeser(){
+    if(!geser) return;
+    const g=geser; geser=null;
+    if(!g.terkunci) return;
+    const buka=keputusanSwipe(g.dx,g.dy,g.lebar,g.terbuka,Date.now()-g.mulai);
+    sidebarEl.classList.remove('sedang-geser');
+    overlayEl.classList.remove('sedang-geser');
+    sidebarEl.style.transform='';
+    overlayEl.style.visibility=''; overlayEl.style.opacity=''; overlayEl.style.pointerEvents='';
+    sidebarEl.classList.toggle('open',buka);
+    overlayEl.classList.toggle('open',buka);
+    if(Math.abs(g.dx)>10){
+      const tahanKlik=ev=>{ev.preventDefault();ev.stopPropagation();
+        document.removeEventListener('click',tahanKlik,true);};
+      document.addEventListener('click',tahanKlik,true);
+      setTimeout(()=>document.removeEventListener('click',tahanKlik,true),350);
+    }
+  }
+  document.addEventListener('touchend',akhiriGeser,{passive:true});
+  document.addEventListener('touchcancel',akhiriGeser,{passive:true});
+})();
 
 let logoMethod='upload';
 function setLogoMethod(method){
