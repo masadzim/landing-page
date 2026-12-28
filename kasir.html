@@ -703,6 +703,35 @@ async function apiPost(action, extra={}){
   return res.json();
 }
 
+// Antrean order kasir yang gagal terkirim (sesi expired/offline/error backend).
+// Disimpan agar bisa dikirim ulang setelah login, tidak hilang diam-diam.
+function ambilAntreanOrder(){ try{return JSON.parse(localStorage.getItem('kf_order_queue')||'[]');}catch(e){return[];} }
+function simpanAntreanOrder(q){ localStorage.setItem('kf_order_queue',JSON.stringify(q)); }
+async function kirimUlangAntreanOrder(){
+  let q=ambilAntreanOrder(); if(!q.length) return;
+  const sisa=[];
+  for(const item of q){
+    try{
+      const res=await apiPost('newOrderKasir',{data:JSON.stringify(item.data)});
+      if(!(res&&res.success)) sisa.push(item);
+    }catch(e){ sisa.push(item); }
+  }
+  simpanAntreanOrder(sisa);
+  if(sisa.length<q.length && typeof showToast==='function') showToast((q.length-sisa.length)+' order antrean berhasil terkirim ke server.');
+  if(sisa.length && typeof showToast==='function') showToast(sisa.length+' order masih gagal terkirim, tersimpan di antrean.');
+}
+// Cek sesi ke backend saat kasir dibuka; token lokal saja tidak cukup
+// karena sesi backend kedaluwarsa maksimal +-6 jam.
+(async function cekSesiDanAntrean(){
+  if(!session?.sessionToken) return;
+  try{
+    const res=await fetch(API_URL+'?action=verifySession&sessionToken='+encodeURIComponent(session.sessionToken)+'&nocache='+Date.now());
+    const d=await res.json();
+    if(!d.success){ alert('Sesi kasir sudah kedaluwarsa. Silakan login ulang. Order yang gagal terkirim tersimpan di antrean dan akan dikirim ulang setelah login.'); return redirectLogin(); }
+    kirimUlangAntreanOrder();
+  }catch(e){ /* offline: jangan tendang keluar, antrean dicoba lagi nanti */ }
+})();
+
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
@@ -957,7 +986,7 @@ async function fetchOnlineOrders(){
   const el=document.getElementById('onlineOrdersList');
   if(el) el.innerHTML='<div style="text-align:center;padding:40px;color:#64748B;"><i class="fas fa-spinner fa-spin"></i>Memuat pesanan...</div>';
   try{
-    const res=await fetch(API_URL+'?action=getAllOrders&nocache='+Date.now());
+    const res=await fetch(API_URL+'?action=getAllOrders&sessionToken='+encodeURIComponent(session?.sessionToken||'')+'&nocache='+Date.now());
     const data=await res.json(); onlineOrders=data.orders||[];
     const newCount=onlineOrders.filter(o=>o.status==='Baru').length;
     const badge=document.getElementById('onlineBadge');
@@ -1101,15 +1130,27 @@ async function confirmPayment(){
   const tx={orderId:generateOrderId(),date:formatDate(),time:formatTime(),items:cart.map(i=>({...i})),total,payMethod:method,customerName:cName,customerWA:cWA};
   const btn=document.getElementById('confirmPayBtn'); btn.disabled=true;
 
+  const itemsStr = cart.map(i=>`${i.name}(${i.varianLabel||'-'})x${i.qty}`).join(', ');
+  const orderData = { nama: cName||'Customer Kasir', noWA: cWA||'', pengiriman: 'Ambil di Tempat', alamat: '-', ongkir: 'Gratis', pembayaran: method==='cash'?'Cash':'QRIS', items: itemsStr, total: fmtR(total) };
+  if(session?.idCabang) orderData.idCabang = session.idCabang;
+  let terkirim=false, pesanGagal='';
   try{
-    const itemsStr = cart.map(i=>`${i.name}(${i.varianLabel||'-'})x${i.qty}`).join(', ');
-    const res = await apiPost('newOrderKasir',{ data: JSON.stringify({ nama: cName||'Customer Kasir', noWA: cWA||'', pengiriman: 'Ambil di Tempat', alamat: '-', ongkir: 'Gratis', pembayaran: method==='cash'?'Cash':'QRIS', items: itemsStr, total: fmtR(total) }) });
-    if(res.success && res.orderId) tx.orderId = res.orderId;
-  }catch(e){}
+    const res = await apiPost('newOrderKasir',{ data: JSON.stringify(orderData) });
+    if(res && res.success){ terkirim=true; if(res.orderId) tx.orderId = res.orderId; }
+    else pesanGagal = (res && res.error) || 'Server menolak pesanan.';
+  }catch(e){ pesanGagal = 'Tidak ada koneksi ke server.'; }
 
   transactions.unshift(tx); localStorage.setItem('kf_transactions',JSON.stringify(transactions));
   cart=[]; updateCartUI(); refreshDashboardData(); document.getElementById('paymentModal').classList.remove('active');
-  btn.disabled=false; showToast('Transaksi sukses!'); printThermalReceipt(tx,cName,cWA); closeCartDrawer();
+  btn.disabled=false;
+  if(terkirim){
+    showToast('Transaksi sukses!');
+  }else{
+    const q=ambilAntreanOrder(); q.push({data:orderData, lokalOrderId:tx.orderId, waktu:new Date().toISOString()}); simpanAntreanOrder(q);
+    alert('PESANAN BELUM TERKIRIM KE SERVER!\n\n'+pesanGagal+'\n\nStruk tetap dicetak dan pesanan disimpan di antrean HP ini. Login ulang lalu buka kasir lagi agar terkirim otomatis, atau hubungi admin.');
+    if(/sesi|expired|login/i.test(pesanGagal)){ printThermalReceipt(tx,cName,cWA); closeCartDrawer(); return redirectLogin(); }
+  }
+  printThermalReceipt(tx,cName,cWA); closeCartDrawer();
 }
 
 function showHistory(){

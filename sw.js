@@ -2,7 +2,7 @@
 // Service Worker — The Kebab Factory POS
 // Strategi: Network First untuk API, Cache First untuk asset statis
 // ════════════════════════════════════════════════════════════
-const CACHE_NAME = 'kf-pos-v2.7';
+const CACHE_NAME = 'kf-pos-v2.8';
 const ASSETS = [
   './kasir.html',
   './kds.html',
@@ -32,8 +32,9 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = e.request.url;
 
-  // Jangan cache request ke Apps Script (selalu fresh)
-  if (url.includes('script.google.com')) {
+  // API tidak pernah di-cache: verifySession/getAllOrders/dll harus selalu
+  // fresh, kalau tidak sesi kedaluwarsa tidak pernah terdeteksi.
+  if (url.includes('/api/') || url.includes('script.google.com')) {
     e.respondWith(
       fetch(e.request).catch(() =>
         new Response(JSON.stringify({ success:false, error:'Offline — tidak ada koneksi internet' }), {
