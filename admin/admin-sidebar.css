@@ -1,0 +1,27 @@
+/* Sidebar admin bersama — satu sumber untuk semua halaman admin.
+   Naikkan ?v= di include tiap halaman bila file ini berubah. */
+#admin-sidebar{width:var(--sidebar-w,260px);flex-shrink:0}
+.sidebar{width:var(--sidebar-w,260px);height:100dvh;max-height:100dvh;background:var(--surface,#fff);border-right:1px solid var(--border,#E2E8F0);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;transition:transform .3s;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.sidebar-header{padding:20px 20px 16px;border-bottom:1px solid var(--border,#E2E8F0);display:flex;align-items:center;gap:10px}
+.sidebar-logo{width:36px;height:36px;object-fit:cover;background:#FFF3E0;border-radius:10px;padding:0;flex-shrink:0}
+.sidebar-brand h2{font-size:.95rem;font-weight:800;letter-spacing:-.3px}
+.sidebar-brand p{font-size:.65rem;color:var(--muted,#94A3B8);font-weight:500}
+.sidebar-user{margin:12px;padding:12px;background:var(--bg,#F8FAFC);border-radius:var(--r-sm,10px);display:flex;align-items:center;gap:10px}
+.sidebar-user .user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent,#FF6B00),#FFB347);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.9rem;flex-shrink:0}
+.sidebar-user .name{font-size:.82rem;font-weight:700}
+.sidebar-user .role{font-size:.68rem;color:var(--muted,#94A3B8);text-transform:uppercase;letter-spacing:.5px;word-break:break-word}
+.nav-section{padding:8px 12px 4px;font-size:.65rem;font-weight:700;color:var(--muted,#94A3B8);text-transform:uppercase;letter-spacing:1px;margin-top:8px}
+.sidebar .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:2px 8px;border-radius:var(--r-sm,10px);cursor:pointer;transition:all .15s;font-size:.84rem;font-weight:500;color:var(--text2,#475569);text-decoration:none}
+.sidebar .nav-item:hover{background:var(--surface-hover,#F1F5F9);color:var(--text,#0F172A)}
+.sidebar .nav-item.active{background:var(--accent-s,#FFF4ED);color:var(--accent,#FF6B00);font-weight:700}
+.sidebar .nav-item.active i{color:var(--accent,#FF6B00)}
+.sidebar .nav-item i{width:18px;text-align:center;font-size:.9rem;color:var(--muted,#94A3B8)}
+.nav-badge{margin-left:auto;background:var(--err,#EF4444);color:#fff;font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:20px}
+.sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid var(--border,#E2E8F0);position:sticky;bottom:0;background:var(--surface,#fff);z-index:2}
+.btn-logout{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;background:none;border:none;border-radius:var(--r-sm,10px);cursor:pointer;font-size:.84rem;font-weight:600;color:var(--err,#EF4444);font-family:inherit;transition:background .15s}
+.btn-logout:hover{background:var(--err-s,#FEF2F2)}
+@media(max-width:768px){
+  #admin-sidebar{width:0}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+}
