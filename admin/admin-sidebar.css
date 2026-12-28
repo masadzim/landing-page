@@ -23,10 +23,16 @@ body{overflow-x:hidden}
 .sidebar-footer{flex-shrink:0;padding:12px;border-top:1px solid var(--border,#E2E8F0);background:var(--surface,#fff)}
 .btn-logout{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;background:none;border:none;border-radius:var(--r-sm,10px);cursor:pointer;font-size:.84rem;font-weight:600;color:var(--err,#EF4444);font-family:inherit;transition:background .15s}
 .btn-logout:hover{background:var(--err-s,#FEF2F2)}
+/* Overlay + swipe: hanya mobile, desktop tidak berubah */
+.sidebar-overlay{display:none}
 @media(max-width:768px){
   #admin-sidebar{width:0}
-  .sidebar{transform:translateX(-100%)}
-  .sidebar.open{transform:translateX(0)}
+  .sidebar{transform:translateX(-100%);touch-action:pan-y;will-change:transform}
+  .sidebar.open{transform:translateX(0);box-shadow:4px 0 24px rgba(0,0,0,.18)}
+  .sidebar.sedang-geser{transition:none}
+  .sidebar-overlay{display:block;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99;opacity:0;pointer-events:none;transition:opacity .3s;touch-action:pan-y}
+  .sidebar-overlay.tampil{opacity:1;pointer-events:auto}
+  .sidebar-overlay.sedang-geser{transition:none}
 }
 
 /* Area menu scroll sendiri; footer Keluar di luar area scroll, tidak menimpa item */

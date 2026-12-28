@@ -94,7 +94,18 @@
     }
     .msg-bubble.ai{background:white;color:var(--text);border-radius:0 var(--r) var(--r) var(--r);}
     .msg-bubble.user{background:var(--accent);color:white;border-radius:var(--r) 0 var(--r) var(--r);}
-    .msg-bubble pre{white-space:pre-wrap;font-family:inherit;}
+    /* Teks AI terformat aman (format-ai.js): paragraf, bullet, numbering, dll */
+    .format-ai p{margin:0 0 8px;}
+    .format-ai p:last-child{margin-bottom:0;}
+    .format-ai ul,.format-ai ol{margin:4px 0 8px;padding-left:20px;}
+    .format-ai li{margin:2px 0;}
+    .format-ai h3,.format-ai h4,.format-ai h5,.format-ai h6{margin:10px 0 6px;font-size:.95em;line-height:1.4;}
+    .format-ai h3:first-child,.format-ai h4:first-child{margin-top:0;}
+    .format-ai code{background:rgba(100,116,139,.16);padding:1px 5px;border-radius:5px;font-size:.92em;word-break:break-all;}
+    .format-ai a{color:inherit;text-decoration:underline;word-break:break-all;}
+    .format-ai blockquote{margin:6px 0;padding:2px 0 2px 10px;border-left:3px solid var(--border);}
+    .format-ai hr{border:none;border-top:1px solid var(--border);margin:10px 0;}
+    .menu-toggle-ai{display:none;background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text2);padding:6px;margin-right:4px;}
 
     /* Quick questions */
     .quick-wrap{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;background:white;}
@@ -219,7 +230,7 @@
     }
     .btn-copy:hover{background:var(--accent-s);color:var(--accent);}
     .btn-copy.copied{color:var(--ok);}
-    .caption-text{padding:12px;font-size:.82rem;line-height:1.7;white-space:pre-wrap;color:var(--text);}
+    .caption-text{padding:12px;font-size:.82rem;line-height:1.7;color:var(--text);}
 
     /* Panduan Meta */
     .guide-section{
@@ -330,7 +341,7 @@
     .rc-who{font-size:.66rem;font-weight:700;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;}
     .rc-bubble{
       padding:10px 14px;border-radius:var(--r);font-size:.86rem;line-height:1.55;
-      box-shadow:var(--sh);white-space:pre-wrap;word-break:break-word;
+      box-shadow:var(--sh);word-break:break-word;
     }
     .rc-row.pelanggan .rc-bubble{background:white;color:var(--text);border-radius:0 var(--r) var(--r) var(--r);}
     .rc-row.aladin .rc-bubble{background:var(--ai-bg);color:white;border-radius:var(--r) 0 var(--r) var(--r);}
@@ -368,21 +379,24 @@
       .rc-back{display:flex;}
       .rc-row{max-width:88%;}
       .rc-field{flex:1;min-width:130px;}
+      .menu-toggle-ai{display:block;}
     }
   </style>
-<link rel="stylesheet" href="admin-sidebar.css?v=5"/>
+<link rel="stylesheet" href="admin-sidebar.css?v=6"/>
 </head>
 <body>
 
 <!-- ── Sidebar ── -->
 <div id="admin-sidebar"></div>
 <noscript><nav style="padding:16px"><a href="dashboard.html">Overview</a> · <a href="produk.html">Produk &amp; Varian</a> · <a href="bahan.html">Bahan &amp; Resep</a> · <a href="setting.html">Pengaturan</a></nav></noscript>
-<script src="admin-sidebar.js?v=5"></script>
+<script src="admin-sidebar.js?v=6"></script>
+<script src="format-ai.js?v=1"></script>
 
 <!-- ── Main ── -->
 <div class="main" id="main">
   <div class="topbar">
-    <div>
+    <button class="menu-toggle-ai" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Buka menu"><i class="fas fa-bars"></i></button>
+    <div style="flex:1;min-width:0;">
       <div class="topbar-title"><i class="fas fa-robot" style="color:var(--ai-accent);margin-right:6px;"></i>AI Assistant</div>
       <div class="topbar-sub">Tanya soal bisnis, buat caption Meta, atau lihat riwayat chat pelanggan Mas Aladin</div>
     </div>
@@ -592,6 +606,7 @@ let session     = null;
 let selectedTone = 'santai';
 let produkCache  = [];
 let promoCache   = [];
+let captionTerakhir = [];
 
 // ── AUTH ──────────────────────────────────────────────────────
 (function checkAuth() {
@@ -628,9 +643,9 @@ function addMsg(text, isUser) {
   div.className = 'msg' + (isUser ? ' user' : '');
   div.innerHTML = isUser
     ? '<div class="msg-avatar user"><i class="fas fa-user"></i></div>' +
-      '<div class="msg-bubble user">' + escHtml(text) + '</div>'
+      '<div class="msg-bubble user format-ai">' + formatTeksAI(text) + '</div>'
     : '<div class="msg-avatar ai"><i class="fas fa-robot"></i></div>' +
-      '<div class="msg-bubble ai"><pre>' + escHtml(text) + '</pre></div>';
+      '<div class="msg-bubble ai format-ai">' + formatTeksAI(text) + '</div>';
   wrap.appendChild(div);
   wrap.scrollTop = wrap.scrollHeight;
   return div;
@@ -779,6 +794,7 @@ async function generateCaption() {
     const d = await apiPost('generateCaption', extra);
 
     if (d.success && d.captions && d.captions.length > 0) {
+      captionTerakhir = d.captions;
       resultEl.innerHTML = '<div style="font-size:.75rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Hasil Caption</div>' +
         d.captions.map(function(cap, i) {
           return '<div class="caption-card">' +
@@ -788,7 +804,7 @@ async function generateCaption() {
                 '<i class="fas fa-copy"></i> Salin' +
               '</button>' +
             '</div>' +
-            '<div class="caption-text" id="cap-text-' + i + '">' + escHtml(cap) + '</div>' +
+            '<div class="caption-text format-ai" id="cap-text-' + i + '">' + formatTeksAI(cap) + '</div>' +
           '</div>';
         }).join('');
       resultEl.classList.add('show');
@@ -805,7 +821,7 @@ async function generateCaption() {
 }
 
 function copyCaption(btn, idx) {
-  const text = document.getElementById('cap-text-' + idx)?.textContent || '';
+  const text = captionTerakhir[idx] ?? document.getElementById('cap-text-' + idx)?.textContent ?? '';
   navigator.clipboard.writeText(text).then(function() {
     btn.innerHTML = '<i class="fas fa-check"></i> Disalin!';
     btn.classList.add('copied');
@@ -941,7 +957,7 @@ function rcRenderDaftar(f) {
           '<div class="rc-thread-top"><span class="rc-nama">' + esc(nama) + '</span>' +
           '<span class="rc-waktu">' + esc(rcFormatWaktu(t.waktuTerakhir)) + '</span></div>' +
           '<div class="rc-nomor">' + esc(t.noWA || '') + '</div>' +
-          '<div class="rc-snippet">' + esc(t.pesanTerakhir || '') + '</div>' +
+          '<div class="rc-snippet">' + esc(teksPolosAI(t.pesanTerakhir || '')) + '</div>' +
           '<span class="rc-count">' + esc(Number(t.jumlahPesan) || 0) + ' pesan</span>' +
         '</div></button>';
     }).join('');
@@ -1018,7 +1034,7 @@ async function rcBukaThread(noWA) {
 function rcBubble(siapa, label, text, waktu) {
   return '<div class="rc-row ' + siapa + '">' +
     '<div class="rc-who">' + esc(label) + '</div>' +
-    '<div class="rc-bubble">' + esc(text) + '</div>' +
+    '<div class="rc-bubble format-ai">' + formatTeksAI(text) + '</div>' +
     '<div class="rc-msg-waktu">' + esc(rcFormatWaktu(waktu)) + '</div></div>';
 }
 
