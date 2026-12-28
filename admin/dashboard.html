@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Dashboard — The Kebab Factory</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -472,7 +472,7 @@
         <table>
           <thead>
             <tr>
-              <th>Order ID</th><th>Waktu</th><th>Pelanggan</th><th>Pesanan</th><th>Total</th><th>Bayar</th><th>Status</th><th>Cabang</th><th>Aksi</th>
+              <th><input type="checkbox" id="check-all-orders" onchange="toggleSelectAllOrders(this)" title="Pilih semua"></th><th>Order ID</th><th>Waktu</th><th>Pelanggan</th><th>Pesanan</th><th>Total</th><th>Bayar</th><th>Status</th><th>Cabang</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody id="orders-tbody">
@@ -489,8 +489,12 @@
       <div class="period-tabs" id="period-tabs-orders">
         <button class="period-tab active" onclick="setPeriodOrders('hari',this)">Hari Ini</button>
         <button class="period-tab" onclick="setPeriodOrders('minggu',this)">7 Hari</button>
+        <button class="period-tab" onclick="setPeriodOrders('kemarin',this)">Kemarin</button>
         <button class="period-tab" onclick="setPeriodOrders('bulan',this)">Bulan Ini</button>
+        <button class="period-tab" onclick="setPeriodOrders('semua',this)">Semua</button>
       </div>
+      <label class="filter-label">Dari <input type="date" class="filter-select" id="filter-from-orders" onchange="setCustomRangeOrders()"></label>
+      <label class="filter-label">Sampai <input type="date" class="filter-select" id="filter-to-orders" onchange="setCustomRangeOrders()"></label>
       <select class="filter-select" id="filter-status-orders" onchange="loadAllOrders()">
         <option value="">Semua Status</option>
         <option>Baru</option><option>Diproses</option><option>Siap</option>
@@ -503,7 +507,13 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title"><i class="fas fa-list text-accent"></i> Daftar Order</div>
+          <div class="filter-bar" id="bulk-bar-orders" style="display:none">
+      <span class="filter-label" id="bulk-count">0 dipilih</span>
+      <select class="filter-select" id="bulk-status"><option>Baru</option><option>Diproses</option><option>Siap</option><option>Diantar</option><option>Diambil</option><option>Selesai</option><option>Batal</option></select>
+      <button class="btn btn-secondary btn-sm" onclick="bulkUpdateStatus()">Ubah Status Massal</button>
+      <button class="btn btn-secondary btn-sm" style="color:#EF4444" onclick="bulkDeleteOrders()"><i class="fas fa-trash"></i> Hapus Massal</button>
+    </div>
+    <div class="card-title"><i class="fas fa-list text-accent"></i> Daftar Order</div>
           <div class="card-sub" id="orders-count">—</div>
         </div>
       </div>
@@ -515,7 +525,7 @@
             </tr>
           </thead>
           <tbody id="all-orders-tbody">
-            <tr><td colspan="13" class="empty"><i class="fas fa-box-open"></i><p>Memuat data...</p></td></tr>
+            <tr><td colspan="14" class="empty"><i class="fas fa-box-open"></i><p>Memuat data...</p></td></tr>
           </tbody>
         </table>
       </div>
@@ -1017,6 +1027,47 @@ function closeModal(e) {
     document.getElementById('modal-overlay').classList.remove('open');
 }
 
+
+function parseOrderDate(o){
+  const t=o.timestamp||o.waktu||o.tanggal||'';
+  let d=new Date(t); if(!isNaN(d)) return d;
+  const m=String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m) return new Date(+m[3],+m[2]-1,+m[1]);
+  return null;
+}
+function filterOrdersByDate(orders){
+  const now=new Date(); const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let from=null,to=null;
+  if(periodOrders==='hari'){from=start;to=new Date(start.getTime()+86400000);}
+  else if(periodOrders==='kemarin'){from=new Date(start.getTime()-86400000);to=start;}
+  else if(periodOrders==='minggu'){from=new Date(start.getTime()-6*86400000);to=new Date(start.getTime()+86400000);}
+  else if(periodOrders==='bulan'){from=new Date(now.getFullYear(),now.getMonth(),1);to=new Date(now.getFullYear(),now.getMonth()+1,1);}
+  else if(periodOrders==='custom'){
+    const f=document.getElementById('filter-from-orders')?.value, t=document.getElementById('filter-to-orders')?.value;
+    from=f?new Date(f+'T00:00:00'):null; to=t?new Date(t+'T23:59:59'):null;
+  }
+  if(!from&&!to) return orders;
+  return orders.filter(o=>{const d=parseOrderDate(o); if(!d) return false; if(from&&d<from) return false; if(to&&d>=to&&periodOrders!=='custom') return false; if(to&&periodOrders==='custom'&&d>to) return false; return true;});
+}
+function setCustomRangeOrders(){ periodOrders='custom'; document.querySelectorAll('#period-tabs-orders .period-tab').forEach(t=>t.classList.remove('active')); loadAllOrders(); }
+function selectedOrderIds(){ return [...document.querySelectorAll('.order-check:checked')].map(c=>c.value); }
+function updateBulkBar(){ const n=selectedOrderIds().length; const bar=document.getElementById('bulk-bar-orders'); if(bar)bar.style.display=n?'flex':'none'; const c=document.getElementById('bulk-count'); if(c)c.textContent=n+' dipilih'; }
+function toggleSelectAllOrders(el){ document.querySelectorAll('.order-check').forEach(c=>c.checked=el.checked); updateBulkBar(); }
+async function bulkDeleteOrders(){
+  const ids=selectedOrderIds(); if(!ids.length) return;
+  if(!confirm('Hapus permanen '+ids.length+' order terpilih? Hanya untuk order uji/salah, tidak bisa dibatalkan.')) return;
+  const d=await apiPost('bulkDeleteOrders',{orderIds:JSON.stringify(ids)});
+  if(d.success){ toast(d.deleted+' order dihapus','success'); allOrdersData=allOrdersData.filter(o=>!ids.includes(o.orderId)); loadAllOrders(); }
+  else toast(d.error||'Gagal hapus massal','error');
+}
+async function bulkUpdateStatus(){
+  const ids=selectedOrderIds(); if(!ids.length) return;
+  const status=document.getElementById('bulk-status').value;
+  if(!confirm('Ubah status '+ids.length+' order terpilih menjadi '+status+'? Notif WA akan dikirim ke customer.')) return;
+  let ok=0,gagal=0;
+  for(const id of ids){ try{ const d=await apiPost('updateStatus',{orderId:id,status}); d.success?ok++:gagal++; }catch(e){gagal++;} }
+  toast(ok+' order diubah ke '+status+(gagal?', '+gagal+' gagal':''), gagal?'error':'success'); loadAllOrders();
+}
 async function loadAllOrders() {
   setSyncing(true);
   try {
@@ -1027,17 +1078,19 @@ async function loadAllOrders() {
 
     let orders = d.orders||[];
     if (filterStatus) orders = orders.filter(o=>o.status===filterStatus);
+    orders = filterOrdersByDate(orders);
 
     document.getElementById('orders-count').textContent = `${orders.length} order ditemukan`;
     allOrdersData = [...allOrdersData, ...orders.filter(o=>!allOrdersData.find(x=>x.orderId===o.orderId))];
 
     const tbody = document.getElementById('all-orders-tbody');
     if (!orders.length) {
-      tbody.innerHTML = `<tr><td colspan="13" class="empty"><i class="fas fa-box-open"></i><p>Tidak ada order.</p></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="14" class="empty"><i class="fas fa-box-open"></i><p>Tidak ada order.</p></td></tr>`;
       return;
     }
     tbody.innerHTML = orders.map(o=>`
       <tr>
+        <td><input type="checkbox" class="order-check" value="${esc(o.orderId)}" onchange="updateBulkBar()"></td>
         <td><span class="fw-700 text-accent" style="cursor:pointer;font-size:0.78rem" data-id="${esc(o.orderId)}" onclick="showOrderDetail(this.dataset.id)">#${esc(o.orderId)}</span></td>
         <td style="font-size:0.72rem;color:var(--muted);white-space:nowrap">${timeAgo(o.timestamp)}</td>
         <td class="fw-700">${esc(o.nama||'—')}</td>
@@ -1054,8 +1107,10 @@ async function loadAllOrders() {
           <select class="status-select" data-id="${esc(o.orderId)}" onchange="updateStatus(this.dataset.id,this)">
             ${VALID_STATUS.map(s=>`<option value="${s}"${s===o.status?' selected':''}>${s}</option>`).join('')}
           </select>
+          <button class="btn btn-secondary btn-sm" style="color:#EF4444;margin-left:6px;" title="Hapus order" onclick="deleteOrder('${esc(o.orderId)}')"><i class="fas fa-trash"></i></button>
         </td>
       </tr>`).join('');
+    const ca=document.getElementById('check-all-orders'); if(ca)ca.checked=false; updateBulkBar();
   } catch(e) {
     toast('Gagal memuat order: '+e.message,'error');
   } finally { setSyncing(false); }
