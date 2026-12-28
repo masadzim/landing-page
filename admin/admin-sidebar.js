@@ -32,8 +32,13 @@
 
   var sesiLokal = null;
   try { sesiLokal = JSON.parse(localStorage.getItem('kf_session') || 'null'); } catch (e) {}
-  var namaAwal = (sesiLokal && (sesiLokal.nama || sesiLokal.username)) || 'Administrator';
-  var roleAwal = sesiLokal ? [sesiLokal.username ? ('@' + sesiLokal.username) : '', sesiLokal.role || '', sesiLokal.idCabang ? ('Cabang: ' + sesiLokal.idCabang) : ''].filter(Boolean).join(' \u00b7 ') : 'Admin';
+  var identitasCache = null;
+  try { identitasCache = JSON.parse(localStorage.getItem('kf_sidebar_identity') || 'null'); } catch (e) {}
+  var cacheCocok = identitasCache && (!sesiLokal || !sesiLokal.username || !identitasCache.username ||
+    String(identitasCache.username).toLowerCase() === String(sesiLokal.username).toLowerCase());
+  var namaAwal = (cacheCocok && identitasCache.nama) || (sesiLokal && (sesiLokal.nama || sesiLokal.username)) || 'Administrator';
+  var roleAwal = cacheCocok && identitasCache.roleText ? identitasCache.roleText :
+    (sesiLokal ? [sesiLokal.username ? ('@' + sesiLokal.username) : '', sesiLokal.role || '', sesiLokal.idCabang ? ('Cabang: ' + sesiLokal.idCabang) : ''].filter(Boolean).join(' \u00b7 ') : 'Admin');
   var escHtml = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var html = '<aside class="sidebar" id="sidebar">' +
     '<div class="sidebar-header">' +
@@ -72,6 +77,7 @@
   document.getElementById('btn-logout').addEventListener('click', function () {
     if (!confirm('Yakin keluar?')) return;
     localStorage.removeItem('kf_session');
+    localStorage.removeItem('kf_sidebar_identity');
     window.location.href = '../login.html';
   });
 
@@ -93,12 +99,22 @@
      geser seminimal mungkin, hanya bila item di luar area terlihat. */
   var sidebar = document.getElementById('sidebar');
   var aktif = sidebar.querySelector('.nav-item.active');
-  if (aktif) {
-    var bawah = aktif.offsetTop + aktif.offsetHeight;
-    if (bawah > sidebar.clientHeight) {
-      sidebar.scrollTop = bawah - sidebar.clientHeight + 56;
+  var pastikanAktifTerlihat = function () {
+    if (!aktif) return;
+    var footer = sidebar.querySelector('.sidebar-footer');
+    var tinggiFooter = footer ? footer.offsetHeight : 0;
+    var rectSidebar = sidebar.getBoundingClientRect();
+    var rectAktif = aktif.getBoundingClientRect();
+    var batasBawah = rectSidebar.bottom - tinggiFooter - 8;
+    if (rectAktif.bottom > batasBawah) {
+      sidebar.scrollTop += rectAktif.bottom - batasBawah;
+    } else if (rectAktif.top < rectSidebar.top + 8) {
+      sidebar.scrollTop -= (rectSidebar.top + 8) - rectAktif.top;
     }
-  }
+  };
+  pastikanAktifTerlihat();
+  requestAnimationFrame(pastikanAktifTerlihat);
+  window.addEventListener('load', pastikanAktifTerlihat);
 
   /* Identitas user: satu format di semua halaman. */
   try {
@@ -112,8 +128,14 @@
       if (r) r.textContent = [username ? ('@' + username) : '', role || '',
         cabang ? ('Cabang: ' + cabang) : ''].filter(Boolean).join(' · ') || 'Admin';
       if (a) a.textContent = (nama || username || 'A')[0].toUpperCase();
+      try {
+        localStorage.setItem('kf_sidebar_identity', JSON.stringify({
+          nama: nama || username || 'Administrator', username: username || '',
+          roleText: r ? r.textContent : ''
+        }));
+      } catch (e) {}
     };
-    tampil(s.nama, s.username, s.role, s.idCabang);
+    if (!cacheCocok) tampil(s.nama, s.username, s.role, s.idCabang);
     if (s.sessionToken) {
       fetch('/api/proxy?action=verifySession&sessionToken=' + encodeURIComponent(s.sessionToken))
         .then(function (x) { return x.json(); })

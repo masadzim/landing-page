@@ -29,5 +29,5 @@ body{overflow-x:hidden}
   .sidebar.open{transform:translateX(0)}
 }
 
-.sidebar{padding-bottom:64px}
+.sidebar{padding-bottom:76px}
 .sidebar-footer{margin-top:auto}
