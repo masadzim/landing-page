@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
   <title>The Kebab Factory POS</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="manifest" href="./manifest-kasir.json?v=2">
   <meta name="theme-color" content="#FF6B00">
@@ -1019,7 +1019,7 @@ async function fetchOnlineOrders(){
   try{
     const res=await fetch(API_URL+'?action=getAllOrders&sessionToken='+encodeURIComponent(session?.sessionToken||'')+'&nocache='+Date.now());
     const data=await res.json(); onlineOrders=data.orders||[];
-    const newCount=onlineOrders.filter(o=>o.status==='Baru').length;
+    const newCount=onlineOrders.filter(o=>String(o.sumber||'WEB').toUpperCase()!=='KASIR'&&o.status==='Baru').length;
     const badge=document.getElementById('onlineBadge');
     if(newCount>0){badge.textContent=newCount;badge.style.display='flex';} else badge.style.display='none';
     displayOnlineOrders();
@@ -1028,18 +1028,27 @@ async function fetchOnlineOrders(){
   }
 }
 
+let tampilSelesaiOnline=false;
+window.toggleSelesaiOnline=function(){ tampilSelesaiOnline=!tampilSelesaiOnline; displayOnlineOrders(); };
 function displayOnlineOrders() {
   const el = document.getElementById('onlineOrdersList'); if (!el) return;
-  const aktif = onlineOrders.filter(o => o.status !== 'Selesai' && o.status !== 'Batal');
-  const selesai = onlineOrders.filter(o => o.status === 'Selesai' || o.status === 'Batal');
-  if (!onlineOrders.length) { el.innerHTML = '<div style="text-align:center;padding:40px;">Belum ada pesanan</div>'; return; }
+  // Tab Online hanya pesanan web/WA, bukan order kasir sendiri
+  const online = onlineOrders.filter(o => String(o.sumber||'WEB').toUpperCase() !== 'KASIR');
+  const aktif = online.filter(o => o.status !== 'Selesai' && o.status !== 'Batal');
+  const hariIni = new Date(); hariIni.setHours(0,0,0,0);
+  const selesai = online.filter(o => {
+    if (o.status !== 'Selesai' && o.status !== 'Batal') return false;
+    const t = new Date(o.timestamp); return !isNaN(t) && t >= hariIni;
+  }).slice(0,10);
+  if (!online.length) { el.innerHTML = '<div style="text-align:center;padding:40px;">Belum ada pesanan online</div>'; return; }
 
   const renderCard = (o) => {
     const tot = parseRupiah(o.total); const isDone = o.status === 'Selesai' || o.status === 'Batal';
     const sc = o.status==='Baru'?'#EF4444':o.status==='Diproses'?'#FF6B00':o.status==='Siap'?'#10B981':'#64748B';
     return `<div class="online-order-card" style="${isDone ? 'opacity:0.55;' : 'border-left:4px solid '+sc+';'}"><div style="display:flex;justify-content:space-between;"><strong>${o.orderId}</strong><span>${o.status}</span></div><div>${o.nama}</div><div>${o.items}</div>${!isDone ?`<button class="btn-primary" onclick="processOnlineOrder('${o.orderId}')">Proses</button>`:''}</div>`;
   };
-  el.innerHTML = aktif.map(renderCard).join('') + selesai.map(renderCard).join('');
+  el.innerHTML = (aktif.length ? aktif.map(renderCard).join('') : '<div style="text-align:center;padding:24px;color:#64748B;">Tidak ada pesanan online aktif</div>')
+    + (selesai.length ? '<button class="btn-primary" style="width:100%;margin:12px 0;background:#F1F5F9;color:#334155;" onclick="toggleSelesaiOnline()">'+(tampilSelesaiOnline?'Sembunyikan':'Tampilkan')+' selesai/batal hari ini ('+selesai.length+')</button>' + (tampilSelesaiOnline ? selesai.map(renderCard).join('') : '') : '');
 }
 
 window.processOnlineOrder=function(orderId){
