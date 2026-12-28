@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Dashboard — The Kebab Factory</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -261,6 +261,31 @@
       .page{padding:16px;}
     }
     @media(max-width:480px){.kpi-grid{grid-template-columns:1fr 1fr;}.kpi-value{font-size:1.3rem;}}
+
+    /* UI mobile fix 2026-12-28 */
+    .topbar-left{min-width:0;flex:1}
+    .topbar-title,.topbar-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .topbar-right{flex-shrink:0}
+    .bulk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px}
+    .btn-bulk-status{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit;display:inline-flex;gap:6px;align-items:center}
+    .btn-bulk-delete{background:#fff;color:#DC2626;border:1.5px solid #FECACA;border-radius:10px;padding:8px 14px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit;display:inline-flex;gap:6px;align-items:center}
+    .btn-bulk-delete:hover{background:#FEF2F2}
+    .check-all-label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:.68rem;font-weight:700;white-space:nowrap}
+    .check-all-label input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+    .order-check{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+    @media(max-width:768px){
+      .topbar{height:auto;min-height:56px;padding:8px 12px;gap:8px}
+      .topbar-left{gap:8px}
+      .topbar-title{font-size:.92rem}
+      .topbar-sub{display:none}
+      .sync-badge{padding:5px 8px;font-size:.68rem}
+      .btn-refresh{padding:7px 10px;font-size:.75rem}
+      .filter-bar{flex-wrap:wrap}
+      .bulk-bar{width:100%}
+      .bulk-bar .filter-select{flex:1;min-width:110px}
+      .btn-bulk-status,.btn-bulk-delete{flex:1;justify-content:center}
+    }
+    @media(max-width:420px){.sync-badge{display:none}}
   </style>
 <link rel="stylesheet" href="admin-sidebar.css?v=5"/>
 </head>
@@ -422,7 +447,7 @@
         <table>
           <thead>
             <tr>
-              <th><input type="checkbox" id="check-all-orders" onchange="toggleSelectAllOrders(this)" title="Pilih semua"></th><th>Order ID</th><th>Waktu</th><th>Pelanggan</th><th>Pesanan</th><th>Total</th><th>Bayar</th><th>Status</th><th>Cabang</th><th>Aksi</th>
+              <th>Order ID</th><th>Waktu</th><th>Pelanggan</th><th>Pesanan</th><th>Total</th><th>Bayar</th><th>Status</th><th>Cabang</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody id="orders-tbody">
@@ -457,11 +482,11 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="filter-bar" id="bulk-bar-orders" style="display:none">
+          <div class="bulk-bar" id="bulk-bar-orders" style="display:none">
       <span class="filter-label" id="bulk-count">0 dipilih</span>
       <select class="filter-select" id="bulk-status"><option>Baru</option><option>Diproses</option><option>Siap</option><option>Diantar</option><option>Diambil</option><option>Selesai</option><option>Batal</option></select>
-      <button class="btn btn-secondary btn-sm" onclick="bulkUpdateStatus()">Ubah Status Massal</button>
-      <button class="btn btn-secondary btn-sm" style="color:#EF4444" onclick="bulkDeleteOrders()"><i class="fas fa-trash"></i> Hapus Massal</button>
+      <button class="btn-bulk-status" onclick="bulkUpdateStatus()"><i class="fas fa-pen"></i> Ubah Status Massal</button>
+      <button class="btn-bulk-delete" onclick="bulkDeleteOrders()"><i class="fas fa-trash"></i> Hapus Massal</button>
     </div>
     <div class="card-title"><i class="fas fa-list text-accent"></i> Daftar Order</div>
           <div class="card-sub" id="orders-count">—</div>
@@ -471,7 +496,7 @@
         <table>
           <thead>
             <tr>
-              <th>Order ID</th><th>Waktu</th><th>Pelanggan</th><th>WA</th><th>Pesanan</th><th>Total</th><th>Bayar</th><th>Kirim</th><th>Status</th><th>Cabang</th><th>Sumber</th><th>Bukti</th><th>Aksi</th>
+              <th><label class="check-all-label" title="Pilih semua order di daftar ini"><input type="checkbox" id="check-all-orders" onchange="toggleSelectAllOrders(this)" aria-label="Pilih semua">Pilih semua</label></th><th>Order ID</th><th>Waktu</th><th>Pelanggan</th><th>WA</th><th>Pesanan</th><th>Total</th><th>Bayar</th><th>Kirim</th><th>Status</th><th>Cabang</th><th>Sumber</th><th>Bukti</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody id="all-orders-tbody">

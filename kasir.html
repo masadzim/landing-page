@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
   <title>The Kebab Factory POS</title>
-  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://www.thekebabfactory.biz.id/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="manifest" href="./manifest-kasir.json?v=2">
   <meta name="theme-color" content="#FF6B00">
@@ -557,7 +557,12 @@ window.addEventListener('load',function(){setTimeout(function(){var w=document.g
           <input type="text" id="strukLogoUrl" placeholder="https://contoh.com/logo.png" style="width:100%;padding:11px 13px;border-radius:11px;border:1px solid #CBD5E1;font-size:0.92rem;font-family:inherit;" oninput="onLogoUrlInput(this.value)">
         </div>
         <div style="margin-top:10px;">
-          <img id="logoPreview" src="" alt="Preview Logo" style="display:none;max-width:90px;max-height:90px;border-radius:10px;border:1px solid #E2E8F0;background:#F8FAFC;padding:6px;">
+          <div style="font-size:0.75rem;font-weight:700;color:#64748B;margin-bottom:6px;">Logo yang sedang dipakai <span id="logoPreviewLabel" style="font-weight:600;color:#94A3B8;"></span></div>
+          <div id="logoPreviewWrap" style="display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;padding:10px;width:fit-content;min-width:150px;">
+            <img id="logoPreview" src="" alt="Preview Logo" style="display:none;max-width:130px;max-height:90px;">
+            <img id="logoPreviewMascot" src="./mas-aladin-bw.svg" alt="Mas Aladin" style="width:56px;height:59px;">
+            <img id="logoPreviewWordmark" src="./logo-wordmark-bw.svg" alt="Logo The Kebab Factory" style="width:130px;height:auto;">
+          </div>
         </div>
         <hr style="border:none;border-top:1px solid #F1F5F9;margin:18px 0;">
         <label style="font-weight:700;display:block;margin-bottom:8px;font-size:0.88rem;">Nama Toko</label>
@@ -1279,26 +1284,34 @@ function setLogoMethod(method){
   document.getElementById('logoUrlArea').style.display=method==='url'?'block':'none';
 }
 
+let strukLogoData = '';
+function tampilPreviewLogo(src,label){
+  const p=document.getElementById('logoPreview'),m=document.getElementById('logoPreviewMascot'),w=document.getElementById('logoPreviewWordmark'),l=document.getElementById('logoPreviewLabel');
+  if(src){ p.src=src; p.style.display='block'; if(m)m.style.display='none'; if(w)w.style.display='none'; }
+  else { p.removeAttribute('src'); p.style.display='none'; if(m)m.style.display='block'; if(w)w.style.display='block'; }
+  if(l)l.textContent=label||'';
+}
 function loadStrukSettings(){
   const s=getStrukSettings();
+  strukLogoData=s.logo||'';
+  tampilPreviewLogo(strukLogoData, strukLogoData?'(logo tersimpan)':'(Logo bawaan)');
+  const urlInput=document.getElementById('strukLogoUrl'); if(urlInput && /^https?:\/\//.test(strukLogoData)) urlInput.value=strukLogoData;
   document.getElementById('strukNamaToko').value=s.namaToko; document.getElementById('strukAlamat').value=s.alamat;
   document.getElementById('strukWA').value=s.wa; document.getElementById('strukFooter').value=s.footer.replace(/\\n/g,'\n');
 }
-let strukLogoData = '';
 function handleLogoUpload(event){
   const file = event.target.files && event.target.files[0]; if(!file) return;
   const reader = new FileReader();
-  reader.onload = () => { strukLogoData = reader.result; const p=document.getElementById('logoPreview'); p.src=strukLogoData; p.style.display='block'; };
+  reader.onload = () => { strukLogoData = reader.result; tampilPreviewLogo(strukLogoData,'(baru diupload, belum disimpan)'); };
   reader.readAsDataURL(file);
 }
 function onLogoUrlInput(url){
   strukLogoData = (url||'').trim();
-  const p=document.getElementById('logoPreview');
-  if(strukLogoData){ p.src=strukLogoData; p.style.display='block'; } else { p.style.display='none'; }
+  tampilPreviewLogo(strukLogoData, strukLogoData?'(dari URL, belum disimpan)':'(Logo bawaan)');
 }
 function saveStrukSettings(){
   const data={logo:strukLogoData || getStrukSettings().logo || '', namaToko: document.getElementById('strukNamaToko').value, alamat: document.getElementById('strukAlamat').value, wa: document.getElementById('strukWA').value, footer: document.getElementById('strukFooter').value.replace(/\n/g,'\\n')};
-  localStorage.setItem('kf_struk_settings',JSON.stringify(data)); showToast('Pengaturan struk disimpan!');
+  localStorage.setItem('kf_struk_settings',JSON.stringify(data)); tampilPreviewLogo(data.logo, data.logo?'(logo tersimpan)':'(Logo bawaan)'); showToast('Pengaturan struk disimpan!');
 }
 
 if(session){
