@@ -264,7 +264,7 @@
 
     /* UI mobile fix 2026-12-28 */
     .topbar-left{min-width:0;flex:1}
-    .topbar-title,.topbar-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .topbar-title{white-space:normal;max-width:100%}.topbar-sub{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;line-height:1.35}
     .topbar-right{flex-shrink:0}
     .bulk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px}
     .btn-bulk-status{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit;display:inline-flex;gap:6px;align-items:center}
@@ -277,7 +277,7 @@
       .topbar{height:auto;min-height:56px;padding:8px 12px;gap:8px}
       .topbar-left{gap:8px}
       .topbar-title{font-size:.92rem}
-      .topbar-sub{display:none}
+      .topbar-sub{display:block;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
       .sync-badge{padding:5px 8px;font-size:.68rem}
       .btn-refresh{padding:7px 10px;font-size:.75rem}
       .filter-bar{flex-wrap:wrap}
