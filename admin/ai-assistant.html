@@ -43,7 +43,7 @@
     .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;transition:margin-right .3s;}
     .main.caption-open{margin-right:var(--caption-w);}
 
-    .topbar{height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50;}
+    .topbar{min-height:var(--topbar-h);height:auto;flex-wrap:wrap;gap:8px 12px;padding-top:10px;padding-bottom:10px;box-sizing:border-box;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding-left:28px;padding-right:28px;position:sticky;top:0;z-index:50;}
     .topbar-title{font-size:1rem;font-weight:700;}
     .topbar-sub{font-size:.78rem;color:var(--muted);}
 
@@ -66,7 +66,7 @@
       display:flex;align-items:center;justify-content:center;font-size:1.1rem;
     }
     .ai-name{font-weight:700;font-size:.95rem;color:white;}
-    .ai-desc{font-size:.72rem;color:rgba(255,255,255,.6);}
+    .ai-desc{font-size:.72rem;color:rgba(255,255,255,.6);line-height:1.4;}
     .chip-live{
       display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);
       padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:600;color:rgba(255,255,255,.8);
@@ -370,7 +370,12 @@
       .caption-panel{width:100%;}
       --caption-w:100%;
       .page-body{padding:16px;}
-      .topbar{padding:0 16px;}
+      .topbar{padding:10px 16px;align-items:flex-start;}
+      .topbar-sub{line-height:1.4;}
+      #btn-open-caption{order:3;width:100%;justify-content:center;min-height:42px;}
+      .chat-input{min-height:46px;line-height:1.45;padding:12px 14px;box-sizing:border-box;}
+      .chat-input-wrap{padding:12px;align-items:flex-end;}
+      .msg-bubble{max-width:86%;}
       .rc-body{grid-template-columns:1fr;}
       .rc-list-col{border-right:none;}
       .rc-detail-col{display:none;}
@@ -426,7 +431,10 @@
             <div class="ai-desc">Data toko diperbarui otomatis setiap sesi</div>
           </div>
         </div>
-        <div class="chip-live"><span></span> Live</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button id="btn-clear-ai-history" onclick="clearAdminAIHistory()" title="Hapus riwayat percakapan saya" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 12px;font-size:.72rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;"><i class="fas fa-trash"></i> Hapus Riwayat</button>
+          <div class="chip-live"><span></span> Live</div>
+        </div>
       </div>
 
       <!-- Messages -->
@@ -669,6 +677,35 @@ function escHtml(s) {
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 const esc = escHtml;
+
+
+// ── RIWAYAT CHAT ADMIN AI ─────────────────────────────────────
+// Dimuat dari ChatLog (admin_ai_<userId>) saat halaman dibuka.
+async function loadAdminAIHistory() {
+  try {
+    const d = await apiPost('getAdminAIHistory', { limit: 50 });
+    if (!d.success || !Array.isArray(d.messages) || !d.messages.length) return;
+    const wrap = document.getElementById('chat-messages');
+    wrap.innerHTML = '';
+    const label = document.createElement('div');
+    label.style.cssText = 'text-align:center;font-size:.72rem;color:var(--muted);font-weight:600;';
+    label.textContent = '— Riwayat percakapan sebelumnya —';
+    wrap.appendChild(label);
+    d.messages.forEach(function(m) { addMsg(m.text, m.role === 'user'); });
+    document.getElementById('quick-wrap').style.display = 'none';
+    wrap.scrollTop = wrap.scrollHeight;
+  } catch (e) { /* riwayat gagal dimuat: sapaan awal tetap tampil */ }
+}
+async function clearAdminAIHistory() {
+  if (!confirm('Hapus seluruh riwayat percakapan Asisten Bisnis milik Anda?')) return;
+  try {
+    const d = await apiPost('clearAdminAIHistory');
+    if (!d.success) { showToast('Gagal menghapus riwayat'); return; }
+    showToast('Riwayat dihapus');
+    location.reload();
+  } catch (e) { showToast('Gagal terhubung ke server'); }
+}
+loadAdminAIHistory();
 
 async function sendChat() {
   const inp = document.getElementById('chat-input');
